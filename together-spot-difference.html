@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>在一起 · 找不同 — 异地情侣的环球找茬手账</title>
+<style>
+:root{
+  --ink:#fbf3e8; --muted:#c9b8cf; --faint:#9d8cab;
+  --gold:#ffc97a; --gold-2:#f2a44d; --rose:#ff6b8b; --rose-2:#e2466b; --mint:#86e3c2;
+  --card:rgba(40,28,66,.72); --line:rgba(255,255,255,.12);
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",Georgia,"Times New Roman",serif;
+  --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{min-height:100%;}
+body{
+  font-family:var(--sans); color:var(--ink); min-height:100vh; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  background:
+    radial-gradient(1100px 620px at 12% -8%, rgba(123,62,128,.55), transparent 62%),
+    radial-gradient(900px 560px at 96% 4%, rgba(190,84,104,.40), transparent 58%),
+    radial-gradient(800px 520px at 50% 112%, rgba(58,86,160,.35), transparent 60%),
+    linear-gradient(165deg,#130e26 0%, #1c1436 48%, #271739 100%);
+  background-attachment:fixed;
+  overscroll-behavior:none;
+}
+button{font-family:inherit;}
+button, .scene-wrap{-webkit-tap-highlight-color:transparent;}
+.stars{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+.stars i{position:absolute; border-radius:50%; background:#fff8ec; animation:twinkle var(--d) ease-in-out infinite alternate; animation-delay:var(--delay);}
+@keyframes twinkle{from{opacity:.12; transform:scale(.8);} to{opacity:.9; transform:scale(1.12);}}
+
+#app{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:18px 20px 24px; min-height:100vh; display:flex; flex-direction:column; gap:14px;}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+.brand{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+.brand .logo{font-family:var(--serif); font-weight:700; font-size:22px; letter-spacing:2.5px; color:#ffe9c9; display:inline-flex; align-items:center; gap:8px; text-shadow:0 2px 18px rgba(255,170,120,.25);}
+.brand .logo .h{color:var(--rose); font-size:18px; filter:drop-shadow(0 0 8px rgba(255,107,139,.75));}
+.brand small{font-size:12px; color:var(--muted); letter-spacing:1.5px;}
+.hud{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.chip{display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 13px; border-radius:999px; background:var(--card); border:1px solid var(--line); box-shadow:0 8px 22px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.07); font-size:13.5px; color:#f4e9dc; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); white-space:nowrap; transition:border-color .3s, background .3s;}
+.chip .ic{font-size:14px; opacity:.95;}
+.chip b{font-weight:700; font-variant-numeric:tabular-nums;}
+.chip.timer b{font-family:var(--serif); font-size:17px; letter-spacing:1px; color:#ffe6bd; min-width:54px; text-align:center;}
+.chip.timer.warn{border-color:rgba(255,107,139,.7); background:rgba(96,32,58,.78);}
+.chip.timer.warn b{color:#ffb3c2;}
+.chip.timer.danger{animation:timerPulse .9s ease-in-out infinite;}
+.chip.timer.flash{animation:timerFlash .8s ease-out;}
+.chip.coin b{color:var(--gold);}
+.icon-btn{width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:#f0e3d3; font-size:16px; cursor:pointer; transition:background .2s, transform .2s; display:grid; place-items:center; flex:0 0 auto;}
+.icon-btn:hover{background:rgba(74,50,108,.82); transform:translateY(-1px);}
+.icon-btn:active{transform:scale(.94);}
+@keyframes timerPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,139,.45);} 50%{box-shadow:0 0 0 7px rgba(255,107,139,0);}}
+@keyframes timerFlash{0%{box-shadow:0 0 0 0 rgba(134,227,194,.75);} 100%{box-shadow:0 0 0 18px rgba(134,227,194,0);}}
+
+/* ---------- stage & postcards ---------- */
+.stage{flex:1; display:flex; align-items:center; justify-content:center; gap:16px; padding:6px 0 4px;}
+.panel-col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; max-width:calc((100vh - 300px) * 1.3333 + 24px); max-width:calc((100dvh - 300px) * 1.3333 + 24px);}
+.postcard{position:relative; width:100%; background:#fffaf1; padding:11px 11px 9px; border-radius:8px; box-shadow:0 26px 54px -18px rgba(0,0,0,.68), 0 6px 16px rgba(0,0,0,.35);}
+.postcard.left{transform:rotate(-1.1deg);}
+.postcard.right{transform:rotate(1.1deg);}
+.tape{position:absolute; top:-11px; left:50%; transform:translateX(-50%) rotate(-2deg); width:94px; height:22px; background:repeating-linear-gradient(45deg, rgba(255,201,122,.96) 0 8px, rgba(255,178,150,.96) 8px 16px); opacity:.92; box-shadow:0 3px 8px rgba(0,0,0,.28); border-left:2px dashed rgba(255,255,255,.55); border-right:2px dashed rgba(255,255,255,.55); z-index:2;}
+.postcard.right .tape{transform:translateX(-50%) rotate(1.8deg); background:repeating-linear-gradient(45deg, rgba(255,150,175,.96) 0 8px, rgba(255,196,170,.96) 8px 16px);}
+.scene-wrap{position:relative; aspect-ratio:4 / 3; width:100%; border-radius:4px; overflow:hidden; background:#1a1430; cursor:crosshair; user-select:none; -webkit-user-select:none; touch-action:manipulation; box-shadow:inset 0 0 0 1px rgba(30,20,40,.2);}
+.scene-wrap svg{display:block; width:100%; height:100%;}
+.scene-wrap.shake{animation:shake .32s ease-in-out;}
+.postcard-label{display:flex; align-items:center; justify-content:center; gap:7px; padding-top:8px; font-family:var(--serif); font-size:12.5px; letter-spacing:2.5px; color:#7a5a66; font-weight:600;}
+.postcard-label.right{color:#586887;}
+.postcard-label .dot{width:6px; height:6px; border-radius:50%; background:#e2466b; box-shadow:0 0 0 3px rgba(226,70,107,.16);}
+.postcard-label.right .dot{background:#4f86d8; box-shadow:0 0 0 3px rgba(79,134,216,.18);}
+.link{display:flex; flex-direction:column; align-items:center; gap:6px; align-self:center; flex:0 0 auto; color:var(--rose);}
+.link .line{width:1px; height:30px; background:linear-gradient(var(--rose), transparent); opacity:.55;}
+.link .line.b{background:linear-gradient(transparent, var(--rose));}
+.link .heart{width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:rgba(255,107,139,.16); border:1px solid rgba(255,107,139,.6); font-size:16px; box-shadow:0 0 22px rgba(255,107,139,.4); animation:heartBeat 2.6s ease-in-out infinite;}
+.link .txt{font-size:10.5px; letter-spacing:3px; color:var(--muted); writing-mode:vertical-rl;}
+@keyframes heartBeat{0%,100%{transform:scale(1);} 12%{transform:scale(1.14);} 24%{transform:scale(1);} 36%{transform:scale(1.09);} 48%{transform:scale(1);}}
+@keyframes shake{0%,100%{transform:translateX(0);} 20%{transform:translateX(-5px);} 40%{transform:translateX(5px);} 60%{transform:translateX(-3px);} 80%{transform:translateX(3px);}}
+
+/* ---------- in-scene markers & fx ---------- */
+.marker,.hint-ring,.ripple{position:absolute; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;}
+.marker{border:3px solid var(--mc,#ff4b7d); box-shadow:0 0 0 2px rgba(255,255,255,.82), 0 2px 12px rgba(0,0,0,.45), inset 0 0 10px rgba(255,255,255,.18); background:rgba(255,255,255,.1); z-index:3; animation:markerIn .38s cubic-bezier(.2,1.4,.4,1);}
+.marker::after{content:""; position:absolute; inset:38%; border-radius:50%; background:var(--mc,#ff4b7d); box-shadow:0 0 8px var(--mc,#ff4b7d);}
+.hint-ring{border:2.5px dashed #ffd166; box-shadow:0 0 0 6px rgba(255,209,102,.13), 0 0 24px rgba(255,209,102,.5); z-index:2; animation:hintPulse 1.1s ease-in-out infinite;}
+.ripple{border:2px solid rgba(255,126,146,.9); z-index:2; animation:rippleOut .5s ease-out forwards;}
+@keyframes markerIn{0%{transform:translate(-50%,-50%) scale(.25); opacity:0;} 60%{transform:translate(-50%,-50%) scale(1.14); opacity:1;} 100%{transform:translate(-50%,-50%) scale(1); opacity:1;}}
+@keyframes hintPulse{0%,100%{transform:translate(-50%,-50%) scale(1); opacity:.95;} 50%{transform:translate(-50%,-50%) scale(1.13); opacity:.55;}}
+@keyframes rippleOut{0%{transform:translate(-50%,-50%) scale(.35); opacity:.95;} 100%{transform:translate(-50%,-50%) scale(2.2); opacity:0;}}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:12px 16px; background:var(--card); border:1px solid var(--line); border-radius:18px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:0 16px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);}
+.scene-title{display:flex; flex-direction:column; gap:4px; min-width:160px;}
+.scene-title b{font-family:var(--serif); font-size:16px; letter-spacing:1.5px; color:#ffe7c6; font-weight:700;}
+.scene-title span{font-size:12px; color:var(--muted); letter-spacing:.6px;}
+.controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+.btn{appearance:none; border:1px solid transparent; cursor:pointer; font-size:14px; font-weight:600; letter-spacing:.5px; height:44px; padding:0 18px; border-radius:13px; display:inline-flex; align-items:center; gap:8px; transition:transform .15s, box-shadow .2s, filter .2s, background .2s; white-space:nowrap;}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:translateY(0) scale(.98);}
+.btn-hint{background:linear-gradient(180deg,#ffd88f,#f2a94f); color:#43280f; box-shadow:0 8px 20px rgba(242,169,79,.35), inset 0 1px 0 rgba(255,255,255,.5);}
+.btn-time{background:rgba(134,227,194,.14); border-color:rgba(134,227,194,.55); color:#b9f5df; box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+.btn-time:hover{background:rgba(134,227,194,.22);}
+.price{display:inline-flex; align-items:center; gap:3px; background:rgba(0,0,0,.22); padding:3px 9px; border-radius:999px; font-size:12.5px; font-weight:700; color:#ffe2ae; letter-spacing:.3px;}
+.btn-time .price{background:rgba(0,0,0,.26); color:#d6fbee;}
+.btn.poor{filter:grayscale(.5) brightness(.82);}
+.btn.poor:hover{filter:grayscale(.3) brightness(.9);}
+.btn.deny{animation:shake .34s ease-in-out;}
+
+/* ---------- toast ---------- */
+.toast{position:fixed; left:50%; top:72px; transform:translate(-50%,-12px); background:rgba(24,17,44,.94); border:1px solid rgba(255,209,102,.42); color:#fff2dc; padding:10px 20px; border-radius:16px; font-size:13.5px; letter-spacing:.4px; line-height:1.5; box-shadow:0 16px 36px rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:70; max-width:min(86vw,520px); text-align:center;}
+.toast.show{opacity:1; transform:translate(-50%,0);}
+
+/* ---------- modal ---------- */
+.modal-layer{position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:18px; background:radial-gradient(700px 500px at 50% 40%, rgba(62,34,88,.58), rgba(9,6,20,.84)); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); transition:opacity .25s ease; overflow:auto;}
+.modal-layer.hidden{opacity:0; pointer-events:none;}
+.modal-card{width:min(600px,100%); max-height:calc(100vh - 36px); overflow:auto; background:linear-gradient(180deg, rgba(50,34,82,.97), rgba(32,22,56,.97)); border:1px solid rgba(255,220,180,.22); border-radius:24px; padding:30px 30px 24px; box-shadow:0 44px 90px -20px rgba(0,0,0,.82), inset 0 1px 0 rgba(255,255,255,.09); position:relative; animation:modalIn .4s cubic-bezier(.2,.9,.3,1.2);}
+.modal-card::before{content:""; position:absolute; inset:0; border-radius:24px; pointer-events:none; background:radial-gradient(420px 200px at 50% -10%, rgba(255,180,140,.2), transparent 70%);}
+.modal-card > *{position:relative;}
+@keyframes modalIn{0%{opacity:0; transform:translateY(18px) scale(.96);} 100%{opacity:1; transform:translateY(0) scale(1);}}
+.kicker{display:inline-flex; align-items:center; gap:8px; font-size:12px; letter-spacing:3px; color:var(--gold); margin-bottom:12px; font-weight:600;}
+.modal-card h1{font-family:var(--serif); font-size:clamp(25px,3.6vw,35px); letter-spacing:1.5px; line-height:1.3; color:#fff1dc; margin-bottom:12px; font-weight:700;}
+.modal-card h1 em{font-style:normal; color:#ff8fa6;}
+.modal-card p.lead{font-size:14px; line-height:1.9; color:#e3d4dc; margin-bottom:16px;}
+.rule-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0;}
+.rule{background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:12px 8px; text-align:center;}
+.rule .big{font-family:var(--serif); font-size:20px; color:#ffe3b8; letter-spacing:1px; font-weight:700; white-space:nowrap;}
+.rule .small{font-size:11.5px; color:var(--muted); margin-top:4px; letter-spacing:.5px;}
+.economy{background:rgba(0,0,0,.17); border:1px dashed rgba(255,209,102,.36); border-radius:14px; padding:12px 15px; font-size:12.5px; line-height:1.85; color:#e4d5da; margin:12px 0 18px; display:flex; flex-direction:column; gap:5px;}
+.economy .row{display:flex; gap:10px; align-items:flex-start;}
+.economy .k{flex:0 0 62px; color:#ffdca6; font-weight:600; letter-spacing:1px;}
+.economy b{color:var(--gold); font-weight:700;}
+.btn-primary{width:100%; height:52px; border:none; border-radius:15px; cursor:pointer; font-family:var(--serif); font-weight:700; font-size:17px; letter-spacing:3px; color:#3c1e12; background:linear-gradient(180deg,#ffe0a8,#ffb469 55%,#f7965d); box-shadow:0 14px 30px -8px rgba(255,150,90,.6), inset 0 1px 0 rgba(255,255,255,.65); transition:transform .15s, filter .2s; padding:0 14px;}
+.btn-primary:hover{transform:translateY(-2px); filter:brightness(1.05);}
+.btn-primary:active{transform:translateY(0) scale(.99);}
+.btn-ghost{height:46px; padding:0 16px; border-radius:13px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06); color:#f0e2d6; font-size:13.5px; cursor:pointer; transition:background .2s, transform .15s; white-space:nowrap;}
+.btn-ghost:hover{background:rgba(255,255,255,.13); transform:translateY(-1px);}
+.modal-actions{display:flex; gap:10px; margin-top:16px; align-items:stretch;}
+.modal-actions .btn-primary{flex:1;}
+.modal-actions .btn-ghost{height:auto; min-height:46px;}
+.best-line{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:14px; font-size:12px; color:#c8b4c8; letter-spacing:.6px; text-align:center; line-height:1.6;}
+.clear-head{display:flex; align-items:center; gap:14px; margin-bottom:4px;}
+.clear-head h1{margin-bottom:0;}
+.medal{width:56px; height:56px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffe6ae, #f2a44d 70%); display:grid; place-items:center; font-size:26px; box-shadow:0 10px 24px rgba(242,164,77,.45); flex:0 0 auto;}
+.reward-box{display:flex; flex-direction:column; gap:8px; background:rgba(0,0,0,.2); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px 16px; margin:12px 0;}
+.reward-row{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13.5px; color:#e7d8de;}
+.reward-row b{color:#ffe2b0; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.reward-row.total{border-top:1px dashed rgba(255,255,255,.18); margin-top:2px; padding-top:10px; font-size:15px;}
+.reward-row.total b{color:var(--gold); font-size:18px;}
+.stat-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0;}
+.stat{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; color:#d9c8d2;}
+.stat b{font-family:var(--serif); color:#ffe6c2; font-size:17px; white-space:nowrap;}
+.grade{display:flex; align-items:center; justify-content:center; gap:10px; font-family:var(--serif); font-size:21px; letter-spacing:3px; color:#ffe4b5; margin:4px 0 2px; font-weight:700;}
+.grade span{font-size:24px;}
+.float-heart{position:fixed; z-index:90; pointer-events:none; animation:floatUp 2.6s ease-out forwards; opacity:0; bottom:8vh;}
+@keyframes floatUp{0%{opacity:0; transform:translateY(0) scale(.6) rotate(0);} 15%{opacity:.95;} 100%{opacity:0; transform:translateY(-62vh) scale(1.15) rotate(22deg);}}
+
+/* ---------- tracker (数量提醒) ---------- */
+.tracker{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:11px 18px; background:rgba(40,28,66,.6); border:1px solid var(--line); border-radius:18px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 12px 30px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.05);}
+.tracker-main{display:flex; align-items:center; gap:13px; min-width:210px;}
+.tracker-count{display:flex; align-items:baseline; gap:4px; font-family:var(--serif); line-height:1; white-space:nowrap;}
+.tracker-count .num{font-size:30px; font-weight:700; color:#ffd98f; text-shadow:0 0 18px rgba(255,200,120,.35);}
+.tracker-count .of{font-size:14px; color:var(--muted); letter-spacing:.5px;}
+.tracker-text{display:flex; flex-direction:column; gap:4px;}
+.tracker-text b{font-size:13.5px; color:#f6ead9; letter-spacing:.6px;}
+.tracker-text span{font-size:12px; color:var(--muted); letter-spacing:.4px;}
+.tracker-groups{display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
+.tgroup{display:flex; flex-direction:column; gap:5px; --tc:#7fe3c4;}
+.tgroup.mid{--tc:#ffd166;}
+.tgroup.hard{--tc:#ff8fa6;}
+.tgroup .tlabel{font-size:11.5px; color:var(--tc); letter-spacing:1px; display:flex; align-items:baseline; gap:6px; font-weight:600; white-space:nowrap;}
+.tgroup .tlabel b{font-size:12.5px; letter-spacing:.3px; color:#fff3e2; font-variant-numeric:tabular-nums;}
+.dots{display:flex; gap:5px;}
+.tdot{width:11px; height:11px; border-radius:50%; border:1.6px solid var(--tc); background:transparent; opacity:.55; transition:background .25s, opacity .25s, transform .25s, box-shadow .25s;}
+.tdot.on{background:var(--tc); opacity:1; box-shadow:0 0 9px var(--tc); transform:scale(1.08);}
+.remain-pill{position:absolute; top:8px; left:8px; z-index:2; pointer-events:none; display:inline-flex; align-items:center; gap:3px; padding:4px 10px; border-radius:999px; background:rgba(16,11,32,.74); border:1px solid rgba(255,255,255,.24); color:#ffe9d2; font-size:11px; letter-spacing:.5px; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); line-height:1.25; box-shadow:0 4px 12px rgba(0,0,0,.25);}
+.remain-pill b{color:#ffd166; font-size:12.5px; font-variant-numeric:tabular-nums;}
+.remain-pill.done{background:rgba(28,74,60,.82); border-color:rgba(127,227,196,.6); color:#c9f7e7;}
+.scene-tag{display:none;}
+
+/* ---------- responsive ---------- */
+/* ---------- 手机竖屏：一屏内同时显示两张图 + 数量提醒 + 按钮 ---------- */
+@media (max-width: 900px) and (orientation: portrait){
+  #app{
+    height:100vh; height:100dvh; min-height:560px;
+    padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+    gap:5px;
+  }
+  body{background-attachment:scroll;}
+  .topbar{flex-wrap:nowrap; gap:6px;}
+  .brand{min-width:0;}
+  .brand .logo{font-size:15px; letter-spacing:.5px; gap:4px; white-space:nowrap;}
+  .brand .logo .h{font-size:13px;}
+  .brand small{display:none;}
+  .hud{gap:5px; flex-wrap:nowrap;}
+  #chipLevel,#chipProgress{display:none;}
+  .chip{height:32px; padding:0 9px; font-size:12px; gap:4px;}
+  .chip .ic{font-size:12px;}
+  .chip.timer b{font-size:14px; min-width:40px; letter-spacing:.5px;}
+  .icon-btn{width:32px; height:32px; font-size:14px;}
+
+  .stage{flex:1 1 0; min-height:0; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:0;}
+  .panel-col{flex:1 1 0; min-height:0; max-width:none; width:100%; align-items:center; justify-content:center;}
+  .postcard{width:auto; max-width:100%; padding:5px; border-radius:7px; transform:none !important; box-shadow:0 14px 30px -12px rgba(0,0,0,.7), 0 4px 10px rgba(0,0,0,.3);}
+  .postcard .tape, .postcard-label{display:none;}
+  .scene-wrap{width:var(--m-img-w, 100%); height:auto; aspect-ratio:4 / 3; border-radius:3px;}
+  .link{flex-direction:row; width:100%; height:16px; justify-content:center; align-items:center; padding:0; gap:0;}
+  .link .line, .link .line.b, .link .txt{display:none;}
+  .link .heart{width:22px; height:22px; font-size:11px; border-width:1px; box-shadow:0 0 14px rgba(255,107,139,.35);}
+  .scene-tag{display:inline-flex; position:absolute; top:6px; left:6px; z-index:2; pointer-events:none; align-items:center; gap:3px; padding:3px 8px; border-radius:999px; background:rgba(16,11,32,.62); border:1px solid rgba(255,255,255,.2); color:#ffe9d2; font-size:10.5px; letter-spacing:.4px; line-height:1.25; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);}
+  .remain-pill{font-size:10.5px; padding:3px 8px; top:6px; left:6px;}
+
+  .tracker{flex-wrap:nowrap; padding:6px 10px; gap:8px; border-radius:13px;}
+  .tracker-count{display:none;}
+  .tracker-main{min-width:0; flex:0 1 auto; gap:0;}
+  .tracker-text{gap:1px; min-width:0; flex:0 1 auto;}
+  .tracker-text b{font-size:11.5px; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tracker-text span{font-size:10.5px; letter-spacing:0; white-space:nowrap;}
+  .tracker-groups{gap:9px; flex-wrap:nowrap; margin-left:auto; flex:0 0 auto;}
+  .tgroup{gap:3px;}
+  .tgroup .tlabel{font-size:10px; letter-spacing:0; gap:3px;}
+  .tgroup .tlabel b{font-size:10.5px;}
+  .dots{gap:3px;}
+  .tdot{width:8px; height:8px; border-width:1.4px;}
+
+  .toolbar{padding:5px 6px; border-radius:14px; flex-wrap:nowrap; gap:0;}
+  .scene-title{display:none;}
+  .controls{width:100%; gap:6px; flex-wrap:nowrap;}
+  .controls .btn{flex:1; justify-content:center; height:44px; padding:0 8px; font-size:13px; gap:6px; border-radius:11px;}
+  .price{font-size:11px; padding:2px 6px;}
+
+  .toast{top:calc(44px + env(safe-area-inset-top)); font-size:12px; padding:8px 13px; border-radius:12px;}
+  .modal-layer{padding:10px;}
+  .modal-card{padding:20px 16px 16px; border-radius:18px; max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px);}
+  .kicker{font-size:11px; letter-spacing:2px; margin-bottom:8px;}
+  .modal-card h1{font-size:24px; letter-spacing:1px; margin-bottom:10px;}
+  .modal-card p.lead{font-size:13px; line-height:1.75; margin-bottom:12px;}
+  .rule-grid{gap:6px; margin:10px 0;}
+  .rule{padding:9px 4px; border-radius:12px;}
+  .rule .big{font-size:14px; letter-spacing:0;}
+  .rule .small{font-size:10px; margin-top:3px;}
+  .economy{font-size:11.5px; padding:9px 10px; margin:8px 0 12px; line-height:1.7; gap:4px;}
+  .economy .k{flex:0 0 52px;}
+  .btn-primary{height:48px; font-size:16px; letter-spacing:2px; border-radius:13px;}
+  .btn-ghost{height:42px; font-size:12.5px;}
+  .clear-head{gap:10px;}
+  .medal{width:44px; height:44px; font-size:21px;}
+  .reward-box{padding:11px 13px; margin:10px 0; gap:6px;}
+  .reward-row{font-size:12.5px;}
+  .reward-row.total{font-size:14px; padding-top:8px;}
+  .reward-row.total b{font-size:17px;}
+  .stat-grid{gap:8px; margin:10px 0;}
+  .stat{padding:9px 11px; font-size:12px; border-radius:12px;}
+  .stat b{font-size:15px;}
+  .grade{font-size:19px;}
+  .modal-actions{flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .modal-actions .btn-ghost{width:100%;}
+  .best-line{font-size:11px; margin-top:10px;}
+}
+@media (max-width: 350px) and (orientation: portrait){
+  .brand .logo{font-size:14px; letter-spacing:0; gap:4px;}
+  .brand .logo .h{font-size:12px;}
+  .hud{gap:4px;}
+  .chip{padding:0 7px; gap:3px;}
+  .icon-btn{width:30px; height:30px; font-size:13px;}
+  .tracker-groups{gap:6px;}
+  .tgroup .tlabel{font-size:9.5px; gap:2px;}
+}
+
+/* ---------- 手机横屏 / 矮屏：并排布局紧凑化 ---------- */
+@media (max-height: 560px) and (orientation: landscape){
+  #app{padding:8px 14px; gap:6px;}
+  .topbar{flex-wrap:nowrap;}
+  .brand .logo{font-size:17px; letter-spacing:1.5px;}
+  .brand small{display:none;}
+  .chip{height:32px; padding:0 10px; font-size:12px;}
+  .chip.timer b{font-size:14px; min-width:44px;}
+  .icon-btn{width:32px; height:32px; font-size:14px;}
+  .stage{padding:0;}
+  .panel-col{max-width:calc((100vh - 220px) * 1.3333 + 24px); max-width:calc((100dvh - 220px) * 1.3333 + 24px);}
+  .postcard{padding:7px 7px 5px;}
+  .postcard-label{padding-top:4px; font-size:11px;}
+  .tape{top:-8px; height:16px; width:72px;}
+  .link .line{height:16px;}
+  .tracker{padding:6px 12px; gap:10px; border-radius:14px;}
+  .tracker-main{min-width:0; gap:9px;}
+  .tracker-count .num{font-size:22px;}
+  .tracker-text{gap:1px;}
+  .tracker-text b{font-size:12px;}
+  .tracker-text span{font-size:10.5px;}
+  .tracker-groups{gap:12px;}
+  .tgroup{gap:3px;}
+  .tgroup .tlabel{font-size:10px; gap:4px;}
+  .dots{gap:4px;}
+  .tdot{width:9px; height:9px;}
+  .toolbar{padding:5px 10px; border-radius:14px;}
+  .scene-title{gap:2px;}
+  .scene-title b{font-size:13.5px;}
+  .scene-title span{font-size:10.5px;}
+  .btn{height:38px; font-size:13px; padding:0 14px;}
+  .controls{gap:8px;}
+  .modal-layer{padding:10px;}
+  .modal-card{padding:18px 20px 16px; max-height:calc(100vh - 20px);}
+}
+@media (max-height: 660px) and (min-width: 761px){
+  #app{padding-top:10px; gap:8px;}
+  .brand .logo{font-size:19px;}
+  .toolbar{padding:9px 14px;}
+  .btn{height:40px;}
+  .stage{padding:2px 0;}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"><span class="h">&#9829;</span>在一起 · 找不同</span>
+      <small>异地情侣的环球找茬手账</small>
+    </div>
+    <div class="hud">
+      <div class="chip" id="chipLevel"><span class="ic">&#128205;</span>第 <b>1</b> / 5 站</div>
+      <div class="chip" id="chipProgress"><span class="ic">&#128269;</span>不同 <b>0</b> / 75</div>
+      <div class="chip coin" id="chipCoins"><span class="ic">&#129689;</span><b>0</b></div>
+      <div class="chip timer" id="chipTimer"><span class="ic">&#9201;</span><b>03:00</b></div>
+      <button type="button" class="icon-btn" id="btnSound" title="关闭音效" aria-label="切换音效">&#128266;</button>
+      <button type="button" class="icon-btn" id="btnRestart" title="重新开始" aria-label="重新开始">&#8635;</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="panel-col">
+      <figure class="postcard left">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="scene-wrap" id="wrapL" aria-label="记忆里的风景"></div>
+        <figcaption class="postcard-label left"><i class="dot"></i>记忆里的风景</figcaption>
+      </figure>
+    </section>
+    <div class="link" aria-hidden="true">
+      <span class="line"></span>
+      <span class="heart">&#9829;</span>
+      <span class="line b"></span>
+      <span class="txt">一起找</span>
+    </div>
+    <section class="panel-col">
+      <figure class="postcard right">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="scene-wrap" id="wrapR" aria-label="眼前的风景"></div>
+        <figcaption class="postcard-label right"><i class="dot"></i>眼前的风景</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <section class="tracker" id="tracker" aria-label="本关数量提醒">
+    <div class="tracker-main">
+      <div class="tracker-count"><span class="num" id="trFound">0</span><span class="of">/ <span id="trTotal">15</span></span></div>
+      <div class="tracker-text">
+        <b id="trackerTitle">本图共 15 处不同</b>
+        <span id="trRemain">已找到 0 处 · 还剩 15 处</span>
+      </div>
+    </div>
+    <div class="tracker-groups">
+      <div class="tgroup easy"><span class="tlabel">简单 <b id="trEasy">0/5</b></span><div class="dots" id="dots-easy"></div></div>
+      <div class="tgroup mid"><span class="tlabel">中等 <b id="trMid">0/5</b></span><div class="dots" id="dots-mid"></div></div>
+      <div class="tgroup hard"><span class="tlabel">困难 <b id="trHard">0/5</b></span><div class="dots" id="dots-hard"></div></div>
+    </div>
+  </section>
+
+  <footer class="toolbar">
+    <div class="scene-title">
+      <b id="sceneTitleName">第 1 站 · 巴黎 · 塞纳河畔</b>
+      <span id="sceneTitleSub">本图 15 处 · 已找 0 · 还剩 15 处 · 左右两边都可以点</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn btn-hint" id="btnHint">&#128161; 提示 <span class="price">&#129689; 15</span></button>
+      <button type="button" class="btn btn-time" id="btnTime">&#9203; 加时 +15s <span class="price">&#129689; 20</span></button>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-layer hidden" id="modal" role="dialog" aria-modal="true"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+ *  场景插画（纯 SVG，400x300 坐标系）
+ *  d = 当前“不同之处”集合：左边为空集（原图），右边包含本关全部不同 id
+ * ============================================================ */
+
+function sceneParis(uid, d){
+  const on = id => d.has(id);
+  const sunR = on('p_sunsize') ? 42 : 32;
+  return `
+  <svg viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-label="巴黎塞纳河畔">
+    <defs>
+      <linearGradient id="sky-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2e2358"/><stop offset=".42" stop-color="#8f4a7c"/><stop offset=".72" stop-color="#e9837a"/><stop offset="1" stop-color="#ffd08c"/>
+      </linearGradient>
+      <linearGradient id="riv-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f0a07f"/><stop offset=".35" stop-color="#b06a86"/><stop offset="1" stop-color="#4a3566"/>
+      </linearGradient>
+      <radialGradient id="pglow-${uid}">
+        <stop offset="0" stop-color="#ffe0ac" stop-opacity=".85"/><stop offset=".5" stop-color="#ffc890" stop-opacity=".32"/><stop offset="1" stop-color="#ffc890" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#sky-${uid})"/>
+    <g fill="#fff" opacity=".6">
+      <circle cx="40" cy="30" r="1.2"/><circle cx="126" cy="22" r="1"/><circle cx="372" cy="44" r="1"/><circle cx="196" cy="46" r=".9"/><circle cx="222" cy="16" r="1"/>
+    </g>
+    ${on('p_star') ? '' : '<g><circle cx="250" cy="26" r="2.6" fill="#fff6dc"/><path d="M250 17 V35 M241 26 H259" stroke="#fff6dc" stroke-width="1.2" opacity=".85"/></g>'}
+    <circle cx="290" cy="166" r="88" fill="url(#pglow-${uid})"/>
+    <circle cx="290" cy="166" r="${sunR}" fill="#ffe6b8"/>
+    ${on('p_cloud') ? '' : '<g fill="#ffc4ae" opacity=".72"><ellipse cx="84" cy="92" rx="40" ry="9"/><ellipse cx="108" cy="84" rx="24" ry="8"/><ellipse cx="58" cy="86" rx="15" ry="7"/></g>'}
+    ${on('p_cloud2') ? '' : '<g fill="#ffc4ae" opacity=".72"><ellipse cx="336" cy="64" rx="32" ry="7"/><ellipse cx="356" cy="58" rx="17" ry="6"/></g>'}
+    <g fill="#ffc4ae" opacity=".6"><ellipse cx="214" cy="38" rx="26" ry="5"/></g>
+    <g stroke="#2f2148" stroke-width="2" fill="none" stroke-linecap="round">
+      ${on('p_bird') ? '' : '<path d="M66 58 q6 -7 12 0 q6 -7 12 0"/><path d="M88 66 q4 -5 8 0 q4 -5 8 0" stroke-width="1.6"/>'}
+      <path d="M312 98 q5 -6 10 0 q5 -6 10 0"/>
+    </g>
+    ${on('p_balloon') ? '' : `<g>
+      <path d="M346 110 C 333 110 326 122 328 134 C 330 144 338 148 342 152 L350 152 C 354 148 362 144 364 134 C 366 122 359 110 346 110 Z" fill="#ff8fa6"/>
+      <path d="M346 110 C 337 122 337 142 342 152" stroke="#ffd9a0" stroke-width="2.6" fill="none" opacity=".9"/>
+      <path d="M346 110 C 355 122 355 142 350 152" stroke="#ffd9a0" stroke-width="2.6" fill="none" opacity=".9"/>
+      <path d="M342 152 L341 158 M350 152 L351 158" stroke="#2f2046" stroke-width="1.2"/>
+      <rect x="340" y="158" width="12" height="7" rx="2" fill="#7a4a3a"/>
+    </g>`}
+    <g fill="#6d4472" opacity=".85">
+      <rect x="0" y="198" width="26" height="44"/><rect x="24" y="186" width="18" height="56"/><rect x="40" y="204" width="30" height="38"/>
+      <path d="M62 242 v-26 a8 8 0 0 1 16 0 v26 z" opacity=".8"/>
+      <rect x="326" y="196" width="22" height="46"/><rect x="346" y="206" width="30" height="36"/>
+      ${on('p_skyline') ? '' : '<rect x="374" y="188" width="26" height="54"/>'}
+    </g>
+    <rect x="28" y="196" width="5" height="8" rx="1" fill="${on('p_window') ? '#4a335f' : '#ffd684'}"/>
+    <rect x="35" y="208" width="5" height="7" rx="1" fill="#4a335f"/>
+    <rect x="353" y="214" width="5" height="7" rx="1" fill="#ffd684" opacity=".8"/>
+    <rect x="360" y="226" width="5" height="7" rx="1" fill="#4a335f"/>
+    <g>
+      <path d="M160 66 L164 66 L168 114 L181 162 L202 244 L178 244 L169 204 L160 224 L151 204 L142 244 L118 244 L139 162 L152 114 Z" fill="#2f2046"/>
+      <g stroke="#5d4577" stroke-width="1.3" opacity=".8" fill="none">
+        <path d="M154 118 H164"/><path d="M147 152 H175"/><path d="M141 168 H180"/><path d="M132 204 H190"/>
+        <path d="M158 80 L164 110"/><path d="M156 128 L152 158"/>${on('p_lattice') ? '' : '<path d="M164 128 L170 158"/>'}
+      </g>
+      <rect x="146" y="156" width="32" height="6" rx="2" fill="#241738"/>
+      <rect x="131" y="202" width="62" height="7" rx="2" fill="#241738"/>
+      <rect x="159" y="44" width="3" height="24" fill="#241738"/>
+      ${on('p_flag') ? '' : '<path d="M162 45 L182 51 L162 58 Z" fill="#ff5c78"/>'}
+    </g>
+    <path d="M0 242 Q100 234 200 240 T400 242 L400 300 L0 300 Z" fill="url(#riv-${uid})"/>
+    ${on('p_glow') ? '' : '<g opacity=".55" fill="#ffdcb0"><rect x="284" y="252" width="34" height="3" rx="1.5"/><rect x="290" y="264" width="22" height="3" rx="1.5"/><rect x="276" y="278" width="38" height="3" rx="1.5" opacity=".6"/></g>'}
+    <path d="M124 244 L196 244 L184 300 L136 300 Z" fill="#2c1d44" opacity=".35"/>
+    <g stroke="#ffe3c4" stroke-width="1.4" opacity=".35" fill="none">
+      <path d="M20 262 q30 -5 60 0"/>${on('p_ripple') ? '' : '<path d="M60 284 q24 -4 48 0"/>'}<path d="M310 286 q30 -5 60 0"/>
+    </g>
+    ${on('p_boat') ? '' : `
+    <g>
+      <path d="M232 268 Q252 282 274 266 L268 258 L240 258 Z" fill="#261a3c"/>
+      <path d="M248 258 V238 L264 250 L248 252 Z" fill="#ffd9a8" opacity=".9"/>
+      <path d="M232 274 Q252 286 274 272" stroke="#261a3c" stroke-width="2" fill="none" opacity=".45"/>
+    </g>`}
+    <path d="M0 300 L0 252 Q34 258 52 300 Z" fill="#221538"/>
+    <path d="M400 300 L400 250 Q362 258 340 300 Z" fill="#221538"/>
+    <g fill="#2c1c44">
+      <circle cx="18" cy="252" r="16"/>${on('p_bush') ? '' : '<circle cx="42" cy="262" r="12"/>'}
+    </g>
+    ${on('p_trees') ? '' : '<g fill="#2c1c44"><circle cx="384" cy="252" r="15"/><circle cx="362" cy="262" r="11"/></g>'}
+  </svg>`;
+}
+
+function sceneJapan(uid, d){
+  const on = id => d.has(id);
+  const blossom = (cx, cy, s) => `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <circle cx="0" cy="0" r="5.5" fill="#ffb7cf"/><circle cx="-5" cy="-3" r="4.6" fill="#ff97bd"/>
+    <circle cx="5" cy="-4" r="4.8" fill="#ffd0de"/><circle cx="4" cy="4" r="4.4" fill="#ff9fc2"/>
+    <circle cx="-4" cy="4" r="4.2" fill="#ffe0ea"/></g>`;
+  return `
+  <svg viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-label="富士山樱花湖畔">
+    <defs>
+      <linearGradient id="sky-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#33447f"/><stop offset=".45" stop-color="#8d74b4"/><stop offset=".78" stop-color="#f3a9a8"/><stop offset="1" stop-color="#ffe1bd"/>
+      </linearGradient>
+      <linearGradient id="lake-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a9c0e2"/><stop offset=".5" stop-color="#6f8fc4"/><stop offset="1" stop-color="#3f5896"/>
+      </linearGradient>
+      <radialGradient id="jglow-${uid}">
+        <stop offset="0" stop-color="#ffe7c9" stop-opacity=".8"/><stop offset=".5" stop-color="#ffe0c2" stop-opacity=".3"/><stop offset="1" stop-color="#ffe0c2" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#sky-${uid})"/>
+    <g fill="#fff" opacity=".7">
+      <circle cx="30" cy="26" r="1.2"/><circle cx="286" cy="40" r=".9"/><circle cx="212" cy="22" r="1"/>
+    </g>
+    ${on('j_star') ? '' : '<g><circle cx="374" cy="36" r="2.4" fill="#fff6dc"/><path d="M374 28 V44 M366 36 H382" stroke="#fff6dc" stroke-width="1.2" opacity=".85"/></g>'}
+    <circle cx="306" cy="80" r="78" fill="url(#jglow-${uid})"/>
+    <circle cx="306" cy="80" r="38" fill="${on('j_suncolor') ? '#ffc4bd' : '#fff1d8'}"/>
+    ${on('j_cloud') ? '' : '<g fill="#ffe6ea" opacity=".85"><ellipse cx="78" cy="96" rx="38" ry="9"/><ellipse cx="102" cy="88" rx="24" ry="8"/><ellipse cx="58" cy="90" rx="18" ry="7"/></g>'}
+    ${on('j_cloud2') ? '' : '<g fill="#ffe6ea" opacity=".78"><ellipse cx="236" cy="50" rx="30" ry="7"/><ellipse cx="254" cy="44" rx="17" ry="6"/></g>'}
+    ${on('j_bird') ? '' : '<g stroke="#3a3358" stroke-width="1.9" fill="none" stroke-linecap="round"><path d="M198 64 q5 -6 10 0 q5 -6 10 0"/><path d="M222 74 q4 -5 8 0 q4 -5 8 0" stroke-width="1.5"/></g>'}
+    <path d="M28 240 L152 88 Q160 79 168 88 L292 240 Z" fill="#465489"/>
+    ${on('j_shade') ? '' : '<path d="M160 84 L246 190 L292 240 L182 240 Z" fill="#52619b" opacity=".85"/>'}
+    ${on('j_snow') ? '' : '<path d="M160 82 L184 111 L175 105 L168 117 L160 106 L152 117 L145 105 L136 111 Z" fill="#fdf6f0"/>'}
+    <rect x="0" y="240" width="400" height="60" fill="url(#lake-${uid})"/>
+    <path d="M92 300 L160 244 L228 300 Z" fill="#3e4c82" opacity=".38"/>
+    <g stroke="#fff" stroke-width="1.5" opacity=".45" fill="none" stroke-linecap="round">
+      ${on('j_ripple') ? '' : '<path d="M52 256 q18 -4 36 0"/>'}<path d="M236 260 q20 -4 40 0"/><path d="M120 276 q26 -5 52 0"/><path d="M262 284 q22 -4 44 0"/><path d="M40 290 q16 -3 32 0"/>
+    </g>
+    ${on('j_fish') ? '' : '<g><path d="M112 283 q9 -6 19 0 q-9 6 -19 0 Z" fill="#ff9a52"/><path d="M112 283 l-6 -4 v8 Z" fill="#ff9a52"/><path d="M132 290 q7 -5 15 0 q-7 5 -15 0 Z" fill="#ffb36b"/><path d="M132 290 l-5 -3 v6 Z" fill="#ffb36b"/><circle cx="126" cy="282" r="1.2" fill="#3f2a3a"/></g>'}
+    ${on('j_boat') ? '' : '<g><path d="M186 268 Q206 279 228 266 L222 260 L192 260 Z" fill="#4a3350"/><path d="M196 260 L214 248" stroke="#e9c983" stroke-width="2" stroke-linecap="round"/><path d="M190 276 Q206 284 224 273" stroke="#4a3350" stroke-width="2" fill="none" opacity=".4"/></g>'}
+    ${on('j_torii') ? '' : `<g>
+      <rect x="282" y="252" width="5" height="36" rx="1.5" fill="#e04f4f"/>
+      <rect x="305" y="252" width="5" height="36" rx="1.5" fill="#e04f4f"/>
+      <path d="M271 249 Q296 240 321 249 L321 254 Q296 246 271 254 Z" fill="#c63c46"/>
+      <rect x="279" y="262" width="34" height="4" rx="2" fill="#c63c46"/>
+      <path d="M278 290 H314" stroke="#2c4a7a" stroke-width="2" opacity=".45" stroke-linecap="round"/>
+    </g>`}
+    <g>
+      ${on('j_spire') ? '' : '<g stroke="#2c2145" stroke-width="2.6" stroke-linecap="round"><path d="M332 120 V96"/><circle cx="332" cy="93" r="3.6" fill="#e59a2e" stroke="none"/></g>'}
+      <rect x="322" y="128" width="20" height="24" fill="#b8394e"/>
+      <path d="M310 134 Q332 120 354 134 L347 122 Q332 114 317 122 Z" fill="#2c2145"/>
+      <rect x="314" y="158" width="36" height="32" fill="#c4475b"/>
+      <path d="M298 166 Q332 148 366 166 L356 152 Q332 142 308 152 Z" fill="#2c2145"/>
+      <rect x="304" y="196" width="56" height="44" fill="#b8394e"/>
+      <path d="M288 204 Q332 184 376 204 L364 188 Q332 176 300 188 Z" fill="#2c2145"/>
+      <rect x="328" y="136" width="8" height="9" rx="1.5" fill="#ffd88a"/>
+      <rect x="326" y="168" width="12" height="12" rx="2" fill="${on('j_window') ? '#7a2f3c' : '#ffd88a'}"/>
+      <path d="M322 240 V216 A9 9 0 0 1 340 216 V240 Z" fill="#3a2748"/>
+      <g>
+        <path d="M293 204 V209" stroke="#2c2145" stroke-width="1.6"/>
+        <circle cx="293" cy="216" r="9" fill="${on('j_lantern') ? '#ffd166' : '#ff5d70'}" opacity=".22"/>
+        <ellipse cx="293" cy="216" rx="5.5" ry="7" fill="${on('j_lantern') ? '#ffd166' : '#ff5d70'}"/>
+        <rect x="290" y="207" width="6" height="2.2" rx="1" fill="#2c2145"/>
+        <rect x="290" y="222" width="6" height="2.2" rx="1" fill="#2c2145"/>
+      </g>
+    </g>
+    <g fill="none" stroke="#3d2a3e" stroke-width="5" stroke-linecap="round">
+      <path d="M-4 70 C 34 60 60 54 88 44 C 104 38 116 44 126 54"/>
+      <path d="M58 54 C 66 66 78 72 94 74"/>
+      <path d="M22 64 C 28 50 32 42 42 34"/>
+    </g>
+    ${blossom(34,60,1)}${on('j_petal') ? '' : blossom(58,52,.9)}${blossom(66,72,.85)}${blossom(96,72,.85)}${blossom(122,54,.8)}${blossom(44,34,.8)}${blossom(24,80,.7)}
+    ${on('j_blossom') ? '' : `<g>${blossom(84,42,1.15)}${blossom(94,50,.8)}</g>`}
+    <path d="M0 300 L0 246 Q46 250 72 300 Z" fill="#27315c"/>
+    <path d="M400 300 L400 244 Q356 248 328 300 Z" fill="#27315c"/>
+  </svg>`;
+}
+
+function sceneVenice(uid, d){
+  const on = id => d.has(id);
+  const blds = [
+    {x:0,  w:62, top:150, fill:'#d98a6a', roof:'#8e4a4d', wx:[10,28,46],    wy:[166,192], lit:['28,192'],    ww:9,  wh:14},
+    {x:62, w:70, top:126, fill:'#eab27b', roof:'#9c5544', wx:[76,95,114],   wy:[146,170], lit:[],           ww:11, wh:15},
+    {x:132,w:66, top:142, fill:'#cf7474', roof:'#8a4348', wx:[143,161,179], wy:[160,186], lit:[],           ww:9,  wh:14},
+    {x:198,w:74, top:116, fill:'#f0d3a4', roof:'#a35f46', wx:[210,230,252], wy:[132,156,180], lit:['230,156'], ww:11, wh:15},
+    {x:272,w:66, top:146, fill:'#c78a62', roof:'#8e4a45', wx:[284,302,320], wy:[164,188], lit:['302,188'],   ww:9,  wh:14},
+    {x:338,w:62, top:150, fill:'#e0a183', roof:'#9c5544', wx:[350,370],     wy:[166,192], lit:[],           ww:9,  wh:14}
+  ];
+  let bsvg = '';
+  for (const b of blds){
+    bsvg += `<rect x="${b.x}" y="${b.top}" width="${b.w}" height="${224 - b.top}" fill="${b.fill}"/>`;
+    bsvg += `<rect x="${b.x}" y="${b.top}" width="5" height="${224 - b.top}" fill="#000" opacity=".08"/>`;
+    if (b.x === 198 && !on('v_chimney')) bsvg += '<rect x="254" y="96" width="9" height="22" fill="#9c5544"/><rect x="252" y="94" width="13" height="4" rx="1.5" fill="#7a4038"/>';
+    bsvg += `<rect x="${b.x - 2}" y="${b.top - 6}" width="${b.w + 4}" height="8" rx="2" fill="${b.roof}"/>`;
+    for (const y of b.wy){
+      for (const x of b.wx){
+        const key = x + ',' + y;
+        let lit = b.lit.includes(key);
+        if (key === '95,170') lit = !on('v_window');
+        if (key === '230,156') lit = !on('v_window2');
+        bsvg += `<rect x="${x}" y="${y}" width="${b.ww}" height="${b.wh}" rx="${Math.min(b.ww, b.wh) / 2 - 1}" fill="${lit ? '#ffd684' : '#3a2a4f'}" ${lit ? '' : 'opacity=".82"'}/>`;
+        if (lit) bsvg += `<circle cx="${x + b.ww / 2}" cy="${y + b.wh / 2}" r="11" fill="#ffd684" opacity=".16"/>`;
+      }
+    }
+  }
+  const pole = (x, c) => `<g><rect x="${x - 3}" y="222" width="6" height="46" rx="3" fill="#fff7ee"/><rect x="${x - 3}" y="230" width="6" height="6" fill="${c}"/><rect x="${x - 3}" y="244" width="6" height="6" fill="${c}"/><rect x="${x - 3}" y="258" width="6" height="5" fill="${c}"/></g>`;
+  const pole1c = on('v_pole1color') ? '#4f86d8' : '#e0455f';
+  return `
+  <svg viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-label="威尼斯运河黄昏">
+    <defs>
+      <linearGradient id="vsky-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1d2452"/><stop offset=".42" stop-color="#4a3f7c"/><stop offset=".72" stop-color="#b05f7e"/><stop offset="1" stop-color="#ffb886"/>
+      </linearGradient>
+      <linearGradient id="vwat-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4f9a9c"/><stop offset=".45" stop-color="#255d74"/><stop offset="1" stop-color="#152c4d"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#vsky-${uid})"/>
+    <g fill="#fff" opacity=".65">
+      <circle cx="36" cy="26" r="1.2"/><circle cx="344" cy="20" r="1"/><circle cx="206" cy="36" r=".9"/>
+    </g>
+    ${on('v_star') ? '' : '<g><circle cx="242" cy="18" r="2.4" fill="#fff6dc"/><path d="M242 10 V26 M234 18 H250" stroke="#fff6dc" stroke-width="1.2" opacity=".85"/></g>'}
+    <ellipse cx="205" cy="212" rx="170" ry="42" fill="#ffb680" opacity=".26"/>
+    ${on('v_moon') ? '' : '<g><circle cx="190" cy="62" r="38" fill="#ffe9c4" opacity=".2"/><circle cx="190" cy="62" r="24" fill="#fff3d6"/><circle cx="182" cy="56" r="4" fill="#f2dfb8"/><circle cx="197" cy="70" r="3" fill="#f2dfb8"/><circle cx="195" cy="53" r="2.2" fill="#f2dfb8"/></g>'}
+    ${on('v_cloud') ? '' : '<g fill="#ffc3ad" opacity=".72"><ellipse cx="80" cy="52" rx="36" ry="9"/><ellipse cx="102" cy="44" rx="22" ry="8"/><ellipse cx="58" cy="46" rx="15" ry="7"/></g>'}
+    ${on('v_cloud2') ? '' : '<g fill="#ffc3ad" opacity=".6"><ellipse cx="304" cy="40" rx="28" ry="6"/><ellipse cx="320" cy="34" rx="15" ry="5"/></g>'}
+    ${on('v_gull') ? '' : '<g stroke="#2f2148" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M130 74 q5 -6 10 0 q5 -6 10 0"/><path d="M146 84 q4 -5 8 0 q4 -5 8 0" stroke-width="1.4"/></g>'}
+    ${on('v_campanile') ? '' : `<g>
+      <polygon points="350,58 367,30 384,58" fill="#3d7d78"/>
+      <rect x="363" y="24" width="3" height="8" fill="#2c5a56"/><circle cx="364.5" cy="22" r="2.6" fill="#ffd166"/>
+      <rect x="356" y="78" width="22" height="96" fill="#b5584e"/>
+      <rect x="352" y="58" width="30" height="24" fill="#f3e6d2"/>
+      <rect x="357" y="64" width="5" height="14" rx="2.5" fill="#4a3040"/>
+      <rect x="365" y="64" width="5" height="14" rx="2.5" fill="#4a3040"/>
+      <rect x="373" y="64" width="5" height="14" rx="2.5" fill="#4a3040"/>
+      <rect x="352" y="56" width="30" height="5" rx="1.5" fill="#8f4038"/>
+      <rect x="354" y="80" width="26" height="5" fill="#8f4038" opacity=".7"/>
+    </g>`}
+    ${bsvg}
+    <rect x="0" y="224" width="400" height="76" fill="url(#vwat-${uid})"/>
+    <rect x="0" y="224" width="400" height="2" fill="#ffe6c0" opacity=".45"/>
+    <g opacity=".22">
+      <rect x="8" y="226" width="46" height="44" fill="#d98a6a"/>
+      <rect x="72" y="226" width="50" height="54" fill="#eab27b"/>
+      <rect x="142" y="226" width="46" height="40" fill="#cf7474"/>
+      <rect x="210" y="226" width="52" height="58" fill="#f0d3a4"/>
+      <rect x="284" y="226" width="44" height="42" fill="#c78a62"/>
+    </g>
+    <g stroke="#bfe9e0" stroke-width="1.4" opacity=".4" fill="none" stroke-linecap="round">
+      <path d="M30 246 q26 -4 52 0"/><path d="M112 262 q22 -4 44 0"/>${on('v_ripple') ? '' : '<path d="M300 256 q22 -4 44 0"/>'}<path d="M64 280 q30 -5 60 0"/><path d="M250 292 q24 -4 48 0"/><path d="M330 286 q22 -4 44 0"/>
+    </g>
+    ${pole(28, pole1c)}
+    ${on('v_pole') ? '' : pole(58, '#e0455f')}
+    <g>
+      <path d="M118 260 C 148 280 204 280 236 252 C 230 274 200 290 162 290 C 140 290 126 280 118 260 Z" fill="#1c142b"/>
+      ${on('v_prow') ? '' : '<path d="M236 252 C 250 244 248 226 238 218 C 254 224 256 244 242 256 Z" fill="#1c142b"/>'}
+      <path d="M160 267 Q178 276 198 268" stroke="#7a3b55" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M236 248 L229 255" stroke="#1c142b" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="228" cy="262" r="11" fill="${on('v_lantern') ? '#ffd166' : '#ff5d70'}" opacity=".28"/>
+      <circle cx="228" cy="262" r="6.5" fill="${on('v_lantern') ? '#ffd166' : '#ff5d70'}"/>
+      ${on('v_gondolier') ? '' : `<g>
+        <path d="M136 236 L114 286" stroke="#7a5238" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="110" cy="291" rx="5.5" ry="9" transform="rotate(24 110 291)" fill="#7a5238"/>
+        <rect x="137" y="232" width="14" height="32" rx="6" fill="#2b2145"/>
+        <rect x="137" y="240" width="14" height="3" fill="#f4ede1" opacity=".9"/>
+        <rect x="137" y="248" width="14" height="3" fill="#f4ede1" opacity=".9"/>
+        <path d="M143 234 Q138 238 136 243" stroke="#f0c7a4" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <circle cx="144" cy="224" r="7.5" fill="#f0c7a4"/>
+        <ellipse cx="144" cy="219" rx="13" ry="3.2" fill="#e9c983"/>
+        <path d="M137 219 Q144 208 151 219 Z" fill="#e9c983"/>
+      </g>`}
+    </g>
+    <g stroke="#bfe9e0" stroke-width="1.4" opacity=".32" fill="none" stroke-linecap="round">
+      <path d="M140 296 q24 -4 48 0"/><path d="M334 246 q16 -3 32 0"/>
+    </g>
+  </svg>`;
+}
+
+function camelShape(x, y, s, fill, showTail){
+  return `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}">
+    <ellipse cx="0" cy="-14" rx="17" ry="8.5"/>
+    <circle cx="-7" cy="-20" r="6.5"/>
+    <path d="M11 -18 L20 -34 L25 -33 L17 -12 Z"/>
+    <ellipse cx="25" cy="-34" rx="6" ry="3.6"/>
+    <rect x="-12" y="-8" width="3.2" height="14" rx="1.4"/>
+    <rect x="-3" y="-7" width="3.2" height="13" rx="1.4"/>
+    <rect x="6" y="-8" width="3.2" height="14" rx="1.4"/>
+    <rect x="12" y="-7" width="3.2" height="13" rx="1.4"/>
+    ${showTail === false ? '' : `<path d="M-16 -16 q-6 2 -7 9" stroke="${fill}" stroke-width="2" fill="none" stroke-linecap="round"/>`}
+  </g>`;
+}
+
+function sceneEgypt(uid, d){
+  const on = id => d.has(id);
+  const sunR = on('e_sun') ? 40 : 28;
+  return `
+  <svg viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-label="埃及金字塔日落">
+    <defs>
+      <linearGradient id="esky-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#241d4a"/><stop offset=".4" stop-color="#6e3a6e"/><stop offset=".72" stop-color="#d96a5f"/><stop offset="1" stop-color="#ffc07a"/>
+      </linearGradient>
+      <linearGradient id="esand-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c97a54"/><stop offset="1" stop-color="#6b3540"/>
+      </linearGradient>
+      <radialGradient id="eglow-${uid}">
+        <stop offset="0" stop-color="#ffd28e" stop-opacity=".85"/><stop offset=".5" stop-color="#ffc07a" stop-opacity=".32"/><stop offset="1" stop-color="#ffc07a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#esky-${uid})"/>
+    <g fill="#fff5d6">
+      <circle cx="52" cy="34" r="1.3" opacity=".8"/><circle cx="118" cy="24" r="1.1" opacity=".7"/><circle cx="182" cy="44" r="1.2" opacity=".65"/><circle cx="248" cy="28" r="1.1" opacity=".7"/><circle cx="300" cy="58" r="1" opacity=".6"/>
+      ${on('e_star') ? '' : '<g opacity=".95"><circle cx="338" cy="42" r="2.6" fill="#fff3c4"/><path d="M338 33 V51 M329 42 H347" stroke="#fff3c4" stroke-width="1.2" opacity=".8"/></g>'}
+    </g>
+    <circle cx="212" cy="162" r="86" fill="url(#eglow-${uid})"/>
+    <circle cx="212" cy="162" r="${sunR}" fill="#ffe3a6"/>
+    ${on('e_cloud') ? '' : '<g fill="#ffb49a" opacity=".7"><ellipse cx="82" cy="60" rx="40" ry="8"/><ellipse cx="104" cy="53" rx="24" ry="7"/><ellipse cx="62" cy="54" rx="16" ry="6"/></g>'}
+    ${on('e_cloud2') ? '' : '<g fill="#ffb49a" opacity=".55"><ellipse cx="212" cy="32" rx="28" ry="5"/></g>'}
+    ${on('e_bird') ? '' : '<g stroke="#33203f" stroke-width="2" fill="none" stroke-linecap="round"><path d="M112 82 q6 -7 12 0 q6 -7 12 0"/><path d="M138 92 q4 -5 8 0 q4 -5 8 0" stroke-width="1.5"/></g>'}
+    <g>
+      <polygon points="42,182 0,238 88,238" fill="#a8624f"/>
+      <polygon points="42,182 46,238 88,238" fill="#d9965c"/>
+      <polygon points="140,118 60,234 224,234" fill="${on('e_p1shade') ? '#87506b' : '#a3604e'}"/>
+      <polygon points="140,118 150,234 224,234" fill="#eba965"/>
+      ${on('e_capstone') ? '' : '<path d="M140 118 L148 132 L132 132 Z" fill="#ffd27a"/>'}
+      <polygon points="300,142 230,236 372,236" fill="#96584c"/>
+      <polygon points="300,142 310,236 372,236" fill="${on('e_p2shade') ? '#cf8a9a' : '#e2a061'}"/>
+    </g>
+    <path d="M0 236 Q80 222 170 234 T400 232 L400 300 L0 300 Z" fill="url(#esand-${uid})"/>
+    <path d="M0 262 Q90 246 190 258 T400 256 L400 300 L0 300 Z" fill="#8a4a49"/>
+    <path d="M0 286 Q110 272 230 284 T400 282 L400 300 L0 300 Z" fill="#5d3141"/>
+    <g stroke="#e0a06f" stroke-width="2" opacity=".45" fill="none" stroke-linecap="round"><path d="M112 254 q16 -4 32 0"/>${on('e_sandline') ? '' : '<path d="M168 250 q20 -5 40 0"/>'}</g>
+    ${on('e_oasis') ? '' : '<g><ellipse cx="88" cy="288" rx="27" ry="8" fill="#3d8f9e"/><ellipse cx="88" cy="286" rx="19" ry="4.5" fill="#7fd0d8" opacity=".7"/><path d="M60 286 q6 -8 12 -2 M116 290 q6 -7 10 -2" stroke="#3f8a5a" stroke-width="2" fill="none" stroke-linecap="round"/></g>'}
+    <g fill="#2f1c36" stroke="#2f1c36">
+      <path d="M46 258 C 44 236 42 220 36 206" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g stroke="none">
+        <path d="M36 206 Q18 194 6 202 Q20 200 36 210 Z"/><path d="M36 206 Q22 184 10 180 Q26 186 38 202 Z"/>
+        <path d="M36 206 Q40 184 54 176 Q46 190 40 204 Z"/><path d="M36 206 Q58 196 70 204 Q54 202 38 210 Z"/>
+        <path d="M36 206 Q52 210 58 224 Q46 214 36 212 Z"/>
+      </g>
+      ${on('e_palm2') ? '' : `<g stroke="none">
+        <path d="M356 286 C 354 268 352 254 348 242" stroke="#2f1c36" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <path d="M348 242 Q334 232 324 238 Q336 236 348 246 Z"/><path d="M348 242 Q338 224 328 220 Q340 226 350 238 Z"/>
+        <path d="M348 242 Q354 224 366 218 Q358 230 352 242 Z"/><path d="M348 242 Q368 234 378 242 Q364 240 350 246 Z"/>
+      </g>`}
+    </g>
+    ${camelShape(238, 260, .95, '#33203c', !on('e_camel_tail'))}
+    ${on('e_rider') ? '' : '<g><g transform="translate(232 240)" fill="#33203c"><circle cx="0" cy="-15" r="4.6"/><path d="M-5 -11 Q0 -14 5 -11 L7 2 H-7 Z"/><path d="M4 -9 L11 -2" stroke="#33203c" stroke-width="2.5" stroke-linecap="round"/></g><path d="M239 232 Q250 228 260 226" stroke="#33203c" stroke-width="1.5" fill="none"/></g>'}
+    ${on('e_camel') ? '' : camelShape(296, 268, .78, '#33203c', true)}
+  </svg>`;
+}
+
+function sceneSantorini(uid, d){
+  const on = id => d.has(id);
+  const tw = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2 - 1}" fill="${fill || '#2f6fd0'}"/>`;
+  const sunR = on('s_sun') ? 36 : 24;
+  const blades = [[45, !on('s_blade')], [135, true], [225, true], [315, true]]
+    .filter(b => b[1])
+    .map(b => `<rect x="328.4" y="104" width="7.2" height="36" rx="3.6" fill="#f6ead2" stroke="#8a5a3c" stroke-width="1.3" transform="rotate(${b[0]} 332 139)"/>`)
+    .join('');
+  return `
+  <svg viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-label="圣托里尼爱琴海">
+    <defs>
+      <linearGradient id="ssky-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b86cf"/><stop offset=".55" stop-color="#8ec9ea"/><stop offset=".95" stop-color="#fff0d2"/>
+      </linearGradient>
+      <linearGradient id="ssea-${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2f83c4"/><stop offset=".45" stop-color="#1c5fa5"/><stop offset="1" stop-color="#0e3772"/>
+      </linearGradient>
+      <radialGradient id="sglow-${uid}">
+        <stop offset="0" stop-color="#fff6dc" stop-opacity=".9"/><stop offset=".5" stop-color="#fff2cf" stop-opacity=".36"/><stop offset="1" stop-color="#fff2cf" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#ssky-${uid})"/>
+    <circle cx="334" cy="54" r="70" fill="url(#sglow-${uid})"/>
+    <circle cx="334" cy="54" r="${sunR}" fill="#fffbe9"/>
+    ${on('s_cloud') ? '' : '<g fill="#ffffff" opacity=".82"><ellipse cx="190" cy="42" rx="30" ry="7"/><ellipse cx="208" cy="36" rx="17" ry="6"/></g>'}
+    <g fill="#ffffff" opacity=".78"><ellipse cx="66" cy="58" rx="24" ry="6"/><ellipse cx="82" cy="53" rx="14" ry="5"/></g>
+    ${on('s_gull') ? '' : '<g stroke="#2e4f78" stroke-width="2" fill="none" stroke-linecap="round"><path d="M234 74 q5 -6 10 0 q5 -6 10 0"/><path d="M254 84 q4 -5 8 0 q4 -5 8 0" stroke-width="1.5"/></g>'}
+    <g stroke="#2e4f78" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M44 96 q4 -5 8 0 q4 -5 8 0"/></g>
+    <rect x="0" y="186" width="400" height="114" fill="url(#ssea-${uid})"/>
+    <path d="M0 186 Q44 172 92 186 Z" fill="#6f93ba" opacity=".8"/>
+    <path d="M342 186 Q366 178 400 186 Z" fill="#6f93ba" opacity=".65"/>
+    <g stroke="#d8efff" stroke-width="1.3" opacity=".55" fill="none" stroke-linecap="round">
+      <path d="M260 198 q12 -3 24 0"/><path d="M266 214 q14 -3 28 0"/><path d="M356 208 q14 -3 28 0"/><path d="M362 262 q14 -3 28 0"/><path d="M262 282 q12 -3 24 0"/>
+    </g>
+    ${on('s_boat') ? '' : `<g>
+      <path d="M282 236 V214 L296 233 Z" fill="#fffdf7"/>
+      <path d="M280 236 V219 L268 234 Z" fill="#f1e4d2"/>
+      <path d="M264 236 H300 L293 244 H273 Z" fill="#c4533f"/>
+      <path d="M268 248 H296" stroke="#0c3168" stroke-width="2" opacity=".5" stroke-linecap="round"/>
+    </g>`}
+    <path d="M0 300 V214 L254 214 Q262 220 266 240 L270 300 Z" fill="#8a6861"/>
+    <path d="M0 236 Q60 226 128 236 T256 244 L256 252 Q160 242 80 250 T0 252 Z" fill="#77565a" opacity=".55"/>
+    <path d="M0 270 Q80 260 160 270 T256 276 L256 284 Q150 274 70 282 T0 284 Z" fill="#694a54" opacity=".5"/>
+    <g>
+      ${on('s_house') ? '' : `<g>
+        <rect x="8" y="162" width="46" height="36" fill="#f4eee3"/>
+        <rect x="2" y="158" width="58" height="6" rx="2" fill="#fbf8f1"/>
+        ${tw(20, 176, 8, 11)}${tw(36, 176, 8, 11)}
+      </g>`}
+      <rect x="46" y="140" width="50" height="42" fill="#fbf7ef"/>
+      <path d="M56 140 A 15 15 0 0 1 86 140 Z" fill="#2f6fd0"/>
+      <path d="M60 137 A 11 11 0 0 1 70 127" stroke="#78aef0" stroke-width="2" fill="none" opacity=".8"/>
+      ${tw(56, 158, 9, 12)}${tw(74, 158, 9, 12)}
+      <rect x="0" y="196" width="118" height="20" fill="#f1ebe0"/>
+      <path d="M16 216 V204 A6 6 0 0 1 28 204 V216 Z" fill="#2f6fd0"/>
+      ${tw(44, 201, 9, 9)}${tw(66, 201, 9, 9)}${tw(88, 201, 9, 9)}${on('s_terracewindow') ? tw(102, 201, 9, 9) : ''}
+      <rect x="120" y="146" width="72" height="68" fill="#f9f5ec"/>
+      <path d="M134 146 A 22 22 0 0 1 178 146 Z" fill="#2f6fd0"/>
+      ${on('s_highlight') ? '' : '<path d="M139 142 A 15 15 0 0 1 152 130" stroke="#78aef0" stroke-width="2.4" fill="none" opacity=".8"/>'}
+      ${on('s_cross') ? '' : '<g stroke="#294a79" stroke-width="2.6" stroke-linecap="round"><path d="M156 112 V126"/><path d="M149 117 H163"/></g>'}
+      ${tw(138, 162, 9, 15, on('s_window') ? '#ffd166' : '#2f6fd0')}${tw(163, 162, 9, 15)}
+      <path d="M150 214 V196 A7 7 0 0 1 164 196 V214 Z" fill="#2d6ac9"/>
+      ${on('s_bell') ? '' : `<g>
+        <rect x="196" y="128" width="22" height="86" fill="#f8f4ea"/>
+        <path d="M196 128 A 11 11 0 0 1 218 128 Z" fill="#2f6fd0"/>
+        <path d="M201 146 A 6 6 0 0 1 213 146 V160 H201 Z" fill="#243f6c"/>
+        <rect x="204" y="150" width="6" height="3" rx="1.5" fill="#e9c983"/>
+        <rect x="194" y="124" width="26" height="5" rx="2" fill="#fdfaf3"/>
+      </g>`}
+      <rect x="214" y="178" width="44" height="38" fill="#f6f1e8"/>
+      <rect x="212" y="174" width="48" height="6" rx="2" fill="#fbf7f0"/>
+      ${tw(218, 190, 8, 10)}
+      <path d="M228 216 V198 A7 7 0 0 1 242 198 V216 Z" fill="${on('s_door') ? '#c9634a' : '#2f6fd0'}"/>
+      <g fill="#3f8a5a"><circle cx="126" cy="202" r="6"/><circle cx="133" cy="194" r="7"/><circle cx="139" cy="204" r="6"/><circle cx="130" cy="188" r="5"/><circle cx="141" cy="190" r="5"/></g>
+      ${on('s_flower') ? '' : '<g><circle cx="124" cy="196" r="3.4" fill="#ea4c89"/><circle cx="131" cy="186" r="3.8" fill="#ff7aa8"/><circle cx="138" cy="192" r="3.6" fill="#e2447f"/><circle cx="134" cy="199" r="4" fill="#ff8fb4"/><circle cx="143" cy="201" r="3.2" fill="#e2447f"/><circle cx="127" cy="205" r="3.2" fill="#ff7aa8"/><circle cx="142" cy="186" r="3" fill="#ff9cc0"/></g>'}
+    </g>
+    <path d="M294 300 L290 244 Q294 226 312 220 L400 214 V300 Z" fill="#8a6861"/>
+    <rect x="300" y="208" width="100" height="12" fill="#f3eee4"/>
+    <g>
+      <path d="M320 208 L323 144 H341 L345 208 Z" fill="#f8f4ec"/>
+      <path d="M323 208 L325 162 H339 L342 208 Z" fill="#efe8dc" opacity=".6"/>
+      <path d="M316 144 L332 112 L348 144 Z" fill="#8a5a3c"/>
+      <path d="M326 144 L332 124 L338 144 Z" fill="#a06c48" opacity=".7"/>
+      <path d="M328 208 V196 A4 4 0 0 1 336 196 V208 Z" fill="${on('s_windmilldoor') ? '#ffd166' : '#2f6fd0'}"/>
+      ${blades}
+      <circle cx="332" cy="139" r="4.5" fill="#6f452c"/>
+    </g>
+    ${on('s_fgflowers') ? '' : '<g><g fill="#3f8a5a"><circle cx="384" cy="288" r="10"/><circle cx="372" cy="294" r="9"/><circle cx="394" cy="296" r="8"/></g><g fill="#ea4c89"><circle cx="380" cy="284" r="3.6"/><circle cx="388" cy="290" r="3.2"/><circle cx="372" cy="290" r="3"/></g></g>'}
+  </svg>`;
+}
+
+/* ============================================================
+ *  关卡与差异数据：每幅图 15 处（简单 5 + 中等 5 + 困难 5），共 75 处
+ *  r 表示圆形热区；rx/ry 表示椭圆热区；tier 为难度等级
+ * ============================================================ */
+const LEVELS = [
+  {
+    id:'paris', city:'巴黎', name:'巴黎 · 塞纳河畔', reward:40, render:sceneParis,
+    line:'塞纳河的晚霞、铁塔、热气球和小船，15 处细节全都被你们对上了。',
+    diffs:[
+      {id:'p_boat',    tier:'easy', x:251, y:263, r:20,  label:'河面上的小船'},
+      {id:'p_cloud',   tier:'easy', x:85,  y:92,  rx:46, ry:18, label:'左边的大云朵'},
+      {id:'p_trees',   tier:'easy', x:374, y:255, rx:25, ry:19, label:'右岸的灌木丛'},
+      {id:'p_sunsize', tier:'easy', x:290, y:166, r:45,  label:'太阳的大小'},
+      {id:'p_glow',    tier:'easy', x:299, y:266, rx:24, ry:17, label:'河面上的金色倒影'},
+      {id:'p_flag',    tier:'mid',  x:172, y:52,  r:14,  label:'铁塔顶端的小旗'},
+      {id:'p_bird',    tier:'mid',  x:84,  y:62,  rx:22, ry:13, label:'天空中的飞鸟'},
+      {id:'p_balloon', tier:'mid',  x:346, y:136, rx:21, ry:28, label:'空中的热气球'},
+      {id:'p_cloud2',  tier:'mid',  x:338, y:61,  rx:36, ry:11, label:'右边的一朵云'},
+      {id:'p_skyline', tier:'mid',  x:387, y:215, rx:15, ry:29, label:'右岸远处的一栋楼'},
+      {id:'p_lattice', tier:'hard', x:167, y:143, rx:9,  ry:20, label:'铁塔上的一根斜梁'},
+      {id:'p_window',  tier:'hard', x:30,  y:200, r:11,  label:'远处一扇亮着的窗'},
+      {id:'p_star',    tier:'hard', x:250, y:26,  r:12,  label:'天边的一颗亮星'},
+      {id:'p_bush',    tier:'hard', x:42,  y:262, r:12,  label:'左岸少了一丛小灌木'},
+      {id:'p_ripple',  tier:'hard', x:84,  y:283, rx:26, ry:9,  label:'河面上的一道水纹'}
+    ]
+  },
+  {
+    id:'fuji', city:'富士山', name:'富士山 · 樱花湖畔', reward:50, render:sceneJapan,
+    line:'雪顶、鸟居、锦鲤和小船，湖边的 15 处细节又恢复了记忆里的样子。',
+    diffs:[
+      {id:'j_cloud',   tier:'easy', x:80,  y:92,  rx:42, ry:15, label:'山边的大云朵'},
+      {id:'j_snow',    tier:'easy', x:160, y:99,  rx:28, ry:22, label:'富士山的雪顶'},
+      {id:'j_boat',    tier:'easy', x:206, y:267, rx:25, ry:18, label:'湖面上的小木船'},
+      {id:'j_torii',   tier:'easy', x:296, y:266, rx:26, ry:26, label:'水中的红色鸟居'},
+      {id:'j_suncolor',tier:'easy', x:306, y:80,  r:42,  label:'太阳的颜色'},
+      {id:'j_blossom', tier:'mid',  x:87,  y:44,  rx:18, ry:15, label:'枝头的一簇樱花'},
+      {id:'j_spire',   tier:'mid',  x:332, y:106, r:14,  label:'塔顶的塔刹'},
+      {id:'j_bird',    tier:'mid',  x:218, y:68,  rx:24, ry:15, label:'高飞的候鸟'},
+      {id:'j_cloud2',  tier:'mid',  x:238, y:48,  rx:32, ry:14, label:'右边的一朵小云'},
+      {id:'j_lantern', tier:'mid',  x:293, y:216, r:14,  label:'屋檐下灯笼的颜色'},
+      {id:'j_window',  tier:'hard', x:332, y:174, r:12,  label:'塔身中层的一扇窗'},
+      {id:'j_star',    tier:'hard', x:374, y:36,  r:12,  label:'右上角的一颗亮星'},
+      {id:'j_petal',   tier:'hard', x:58,  y:52,  r:12,  label:'枝头少了一朵樱花'},
+      {id:'j_ripple',  tier:'hard', x:70,  y:256, rx:24, ry:10, label:'湖面少了一道波纹'},
+      {id:'j_shade',   tier:'hard', x:220, y:186, rx:48, ry:56, label:'山体右侧的阴影'}
+    ]
+  },
+  {
+    id:'venice', city:'威尼斯', name:'威尼斯 · 运河黄昏', reward:60, render:sceneVenice,
+    line:'圆月、钟楼、贡多拉和船夫，运河上的 15 处细节都被你们记住了。',
+    diffs:[
+      {id:'v_cloud',   tier:'easy', x:80,  y:49,  rx:37, ry:13, label:'天边的大云朵'},
+      {id:'v_moon',    tier:'easy', x:190, y:62,  r:28,  label:'黄昏的圆月'},
+      {id:'v_campanile',tier:'easy',x:367, y:86,  rx:19, ry:66, label:'远处的钟楼'},
+      {id:'v_pole',    tier:'easy', x:58,  y:244, rx:9,  ry:24, label:'水中的系船柱'},
+      {id:'v_gondolier',tier:'easy',x:138, y:248, rx:27, ry:34, label:'划船的船夫'},
+      {id:'v_window',  tier:'mid',  x:100, y:177, r:15,  label:'亮着的一扇窗'},
+      {id:'v_lantern', tier:'mid',  x:228, y:262, r:14,  label:'船头灯笼的颜色'},
+      {id:'v_cloud2',  tier:'mid',  x:304, y:38,  rx:29, ry:11, label:'右边的一朵云'},
+      {id:'v_chimney', tier:'mid',  x:258, y:105, rx:11, ry:15, label:'屋顶的烟囱'},
+      {id:'v_gull',    tier:'mid',  x:144, y:79,  rx:17, ry:14, label:'天空中的海鸥'},
+      {id:'v_window2', tier:'hard', x:236, y:163, r:12,  label:'另一扇亮着的窗'},
+      {id:'v_pole1color',tier:'hard',x:28,y:244,  rx:9,  ry:24, label:'系船柱的条纹颜色'},
+      {id:'v_prow',    tier:'hard', x:246, y:236, r:16,  label:'贡多拉船头的装饰'},
+      {id:'v_ripple',  tier:'hard', x:322, y:256, rx:26, ry:9,  label:'水面少了一道波纹'},
+      {id:'v_star',    tier:'hard', x:242, y:18,  r:12,  label:'夜空中的一颗亮星'}
+    ]
+  },
+  {
+    id:'egypt', city:'埃及', name:'埃及 · 金字塔日落', reward:70, render:sceneEgypt,
+    line:'骆驼、骑手、绿洲和落日，沙海上的 15 处细节全都被你们对上了。',
+    diffs:[
+      {id:'e_cloud',   tier:'easy', x:84,  y:57,  rx:42, ry:15, label:'天边的大云朵'},
+      {id:'e_sun',     tier:'easy', x:212, y:162, r:44,  label:'落日的圆盘大小'},
+      {id:'e_camel',   tier:'easy', x:299, y:255, rx:25, ry:22, label:'队伍末尾的骆驼'},
+      {id:'e_palm',    tier:'easy', x:38,  y:222, rx:36, ry:48, label:'左边的棕榈树'},
+      {id:'e_p1shade', tier:'easy', x:108, y:188, rx:44, ry:50, label:'大金字塔的背光面'},
+      {id:'e_bird',    tier:'mid',  x:132, y:84,  rx:24, ry:14, label:'沙海上空的飞鸟'},
+      {id:'e_cloud2',  tier:'mid',  x:212, y:30,  rx:31, ry:10, label:'顶部的一抹小云'},
+      {id:'e_palm2',   tier:'mid',  x:351, y:255, rx:26, ry:37, label:'右边的棕榈树'},
+      {id:'e_rider',   tier:'mid',  x:232, y:231, r:15,  label:'骆驼上的骑手'},
+      {id:'e_oasis',   tier:'mid',  x:88,  y:287, rx:28, ry:11, label:'左下角的小绿洲'},
+      {id:'e_star',    tier:'hard', x:338, y:42,  r:13,  label:'天边最亮的那颗星'},
+      {id:'e_p2shade', tier:'hard', x:335, y:205, rx:30, ry:42, label:'右侧金字塔的受光面'},
+      {id:'e_camel_tail',tier:'hard',x:220,y:249, r:12,  label:'大骆驼的尾巴'},
+      {id:'e_capstone',tier:'hard', x:140, y:127, r:13,  label:'金字塔顶的金色塔尖'},
+      {id:'e_sandline',tier:'hard', x:188, y:250, rx:23, ry:11, label:'沙丘上少了一道沙纹'}
+    ]
+  },
+  {
+    id:'santorini', city:'圣托里尼', name:'圣托里尼 · 爱琴海', reward:90, render:sceneSantorini,
+    line:'风车、蓝顶、钟楼和白墙，爱琴海边的 15 处细节都被你们找回来了。',
+    diffs:[
+      {id:'s_sun',      tier:'easy', x:334, y:54,  r:40,  label:'太阳的大小'},
+      {id:'s_gull',     tier:'easy', x:250, y:76,  rx:24, ry:14, label:'掠过天空的海鸥'},
+      {id:'s_boat',     tier:'easy', x:282, y:232, rx:22, ry:20, label:'海面上的帆船'},
+      {id:'s_house',    tier:'easy', x:31,  y:180, rx:28, ry:24, label:'左上方的一栋白房子'},
+      {id:'s_bell',     tier:'easy', x:206, y:162, rx:16, ry:48, label:'教堂旁的钟楼'},
+      {id:'s_cloud',    tier:'mid',  x:194, y:39,  rx:36, ry:13, label:'天空中的一朵白云'},
+      {id:'s_cross',    tier:'mid',  x:156, y:118, r:15,  label:'蓝顶上的十字架'},
+      {id:'s_blade',    tier:'mid',  x:344, y:126, r:18,  label:'风车的一片叶片'},
+      {id:'s_door',     tier:'mid',  x:235, y:203, r:15,  label:'一扇门的颜色'},
+      {id:'s_fgflowers',tier:'mid',  x:383, y:290, rx:20, ry:13, label:'右下角的花丛'},
+      {id:'s_flower',   tier:'hard', x:134, y:196, r:16,  label:'墙角的三角梅'},
+      {id:'s_window',   tier:'hard', x:142, y:170, r:12,  label:'教堂一扇窗的颜色'},
+      {id:'s_terracewindow',tier:'hard',x:106,y:205,r:12, label:'露台多出的一扇小窗'},
+      {id:'s_windmilldoor',tier:'hard',x:332,y:200, r:12,  label:'风车小门的颜色'},
+      {id:'s_highlight',tier:'hard', x:145, y:136, rx:12, ry:10, label:'蓝顶上的白色高光'}
+    ]
+  }
+];
+
+/* ============================================================
+ *  规则常量与经济配置
+ * ============================================================ */
+const TOTAL_TIME = 180;      // 每幅图 3 分钟倒计时
+const HINT_COST = 15;        // 每次提示
+const TIME_ADD = 15;         // 每次加时秒数
+const TIME_BASE = 20;        // 首次加时价格
+const TIME_STEP = 8;         // 之后每买一次涨价
+const PERFECT_BONUS = 15;    // 本关零提示奖励
+const SPEED_UNIT = 10;       // 省时奖励：每剩余 10 秒
+const SPEED_BONUS = 2;       // 奖励 2 金币
+const TOTAL_DIFFS = LEVELS.reduce((n, lv) => n + lv.diffs.length, 0);
+const TIERS = { easy:{ name:'简单', color:'#7fe3c4' }, mid:{ name:'中等', color:'#ffd166' }, hard:{ name:'困难', color:'#ff8fa6' } };
+const DEBUG_START = -1;      // 调试用：>=0 时直接进入指定关卡
+
+const $ = s => document.querySelector(s);
+const wrapL = $('#wrapL'), wrapR = $('#wrapR');
+const modal = $('#modal');
+const toastEl = $('#toast');
+const btnHint = $('#btnHint'), btnTime = $('#btnTime'), btnSound = $('#btnSound'), btnRestart = $('#btnRestart');
+
+/* ---------- 星空背景 ---------- */
+(function makeStars(){
+  const box = document.createElement('div'); box.className = 'stars'; box.setAttribute('aria-hidden', 'true');
+  let html = '';
+  for (let i = 0; i < 64; i++){
+    const size = (Math.random() * 1.8 + 0.8).toFixed(1);
+    html += `<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;width:${size}px;height:${size}px;--d:${(2.4+Math.random()*3.2).toFixed(2)}s;--delay:${(Math.random()*4).toFixed(2)}s"></i>`;
+  }
+  box.innerHTML = html; document.body.prepend(box);
+})();
+
+/* ---------- 音效（WebAudio 合成，无外部资源） ---------- */
+const Sound = {
+  on: true, ctx: null,
+  ensure(){
+    if (!this.on) return null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    } catch (e){ return null; }
+  },
+  blip(freq, t, dur, type, vol, slideTo){
+    const ctx = this.ensure(); if (!ctx) return;
+    try {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      const now = ctx.currentTime + t;
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, now);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(vol || 0.06, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + dur + 0.04);
+    } catch (e){}
+  },
+  click(){ this.blip(520, 0, .06, 'triangle', .04); },
+  correct(){ this.blip(740, 0, .12, 'sine', .07); this.blip(988, .07, .16, 'sine', .06); },
+  wrong(){ this.blip(190, 0, .14, 'square', .03, 120); },
+  coin(){ this.blip(880, 0, .08, 'triangle', .06); this.blip(1175, .06, .09, 'triangle', .055); this.blip(1568, .12, .16, 'triangle', .05); },
+  hint(){ this.blip(660, 0, .1, 'sine', .05); this.blip(880, .09, .14, 'sine', .05); },
+  win(){ [523, 659, 784, 1047, 1319].forEach((f, i) => this.blip(f, i * .09, .22, 'triangle', .06)); },
+  lose(){ [392, 330, 262].forEach((f, i) => this.blip(f, i * .16, .28, 'sine', .055)); }
+};
+
+/* ---------- 状态 ---------- */
+const state = {
+  phase: 'start',        // start | playing | confirm | levelclear | gameover | victory
+  levelIndex: 0,
+  timeLeft: TOTAL_TIME,
+  coins: 0,
+  found: LEVELS.map(() => new Set()),
+  hintsThisLevel: 0,
+  hintCount: 0,
+  timeBuys: 0,
+  perfectLevels: 0,
+  wrong: 0,
+  hinted: new Set(),
+  shownSec: null
+};
+let prevPhase = 'playing';
+let uidCounter = 0;
+let hintEl = null, hintId = null, hintTimeout = null;
+let toastTimeout = null;
+
+/* ---------- 小工具 ---------- */
+function fmt(sec){
+  sec = Math.max(0, Math.ceil(sec));
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+function totalFound(){ return state.found.reduce((sum, s) => sum + s.size, 0); }
+function timeCost(){ return TIME_BASE + TIME_STEP * state.timeBuys; }
+function toast(msg, ms){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { toastEl.classList.remove('show'); toastTimeout = null; }, ms || 1600);
+}
+function deny(btn, msg){
+  Sound.wrong();
+  btn.classList.remove('deny'); void btn.offsetWidth; btn.classList.add('deny');
+  setTimeout(() => btn.classList.remove('deny'), 360);
+  toast(msg, 1900);
+}
+
+/* ---------- HUD ---------- */
+function updateTimer(force){
+  const sec = Math.max(0, Math.ceil(state.timeLeft));
+  if (!force && sec === state.shownSec) return;
+  state.shownSec = sec;
+  const el = $('#chipTimer');
+  el.innerHTML = `<span class="ic">⏱</span><b>${fmt(sec)}</b>`;
+  el.classList.toggle('warn', sec <= 30 && sec > 10 && state.phase === 'playing');
+  el.classList.toggle('danger', sec <= 10 && state.phase === 'playing');
+}
+function updateHUD(){
+  $('#chipLevel').innerHTML = `<span class="ic">📍</span>第 <b>${state.levelIndex + 1}</b> / ${LEVELS.length} 站`;
+  $('#chipProgress').innerHTML = `<span class="ic">🔍</span>不同 <b>${totalFound()}</b> / ${TOTAL_DIFFS}`;
+  $('#chipCoins').innerHTML = `<span class="ic">🪙</span><b>${state.coins}</b>`;
+  const hc = HINT_COST, tc = timeCost();
+  btnHint.innerHTML = `💡 提示 <span class="price">🪙 ${hc}</span>`;
+  btnTime.innerHTML = `⏳ 加时 +${TIME_ADD}s <span class="price">🪙 ${tc}</span>`;
+  btnHint.classList.toggle('poor', state.coins < hc);
+  btnTime.classList.toggle('poor', state.coins < tc);
+  updateTracker();
+  updateTimer(true);
+}
+
+/* ---------- 数量提醒（进度 + 难度分组） ---------- */
+function hitRx(d){ return d.rx != null ? d.rx : d.r; }
+function hitRy(d){ return d.ry != null ? d.ry : d.r; }
+
+function buildTracker(){
+  const lv = LEVELS[state.levelIndex];
+  ['easy', 'mid', 'hard'].forEach(tier => {
+    const box = document.getElementById('dots-' + tier);
+    if (!box) return;
+    box.innerHTML = lv.diffs.filter(d => d.tier === tier)
+      .map(d => `<i class="tdot" data-dot="${d.id}"></i>`).join('');
+  });
+}
+function updateTracker(){
+  const lv = LEVELS[state.levelIndex];
+  const found = state.found[state.levelIndex];
+  const total = lv.diffs.length, got = found.size, left = total - got;
+  const ef = $('#trFound'); if (ef) ef.textContent = got;
+  const et = $('#trTotal'); if (et) et.textContent = total;
+  const tt = $('#trackerTitle'); if (tt) tt.textContent = `第 ${state.levelIndex + 1} 站 · 本图 ${total} 处`;
+  const tr = $('#trRemain');
+  if (tr) tr.textContent = left > 0 ? `已找 ${got} · 还剩 ${left}` : '全部找到，太棒了！';
+  ['easy', 'mid', 'hard'].forEach(tier => {
+    const list = lv.diffs.filter(d => d.tier === tier);
+    const g = list.filter(d => found.has(d.id)).length;
+    const el = document.getElementById('tr' + tier.charAt(0).toUpperCase() + tier.slice(1));
+    if (el) el.textContent = `${g}/${list.length}`;
+    list.forEach(d => {
+      const dot = document.querySelector(`.tdot[data-dot="${d.id}"]`);
+      if (dot) dot.classList.toggle('on', found.has(d.id));
+    });
+  });
+  const pill = wrapR.querySelector('.remain-pill');
+  if (pill){
+    pill.innerHTML = left > 0 ? `还剩 <b>${left}</b> 处` : '全部找到';
+    pill.classList.toggle('done', left === 0);
+  }
+  const sub = $('#sceneTitleSub');
+  if (sub) sub.textContent = left > 0
+    ? `本图 ${total} 处 · 已找 ${got} · 还剩 ${left} 处 · 左右两边都可以点`
+    : `本图 ${total} 处全部找到！`;
+}
+
+/* ---------- 加载关卡 ---------- */
+function loadLevel(idx, announce){
+  const lv = LEVELS[idx];
+  state.hintsThisLevel = 0;
+  state.hinted = new Set();
+  state.timeLeft = TOTAL_TIME;
+  state.shownSec = null;
+  clearHint();
+  const uid = 'u' + (++uidCounter);
+  wrapL.innerHTML = lv.render(uid + 'L', new Set());
+  wrapR.innerHTML = lv.render(uid + 'R', new Set(lv.diffs.map(d => d.id)));
+  const tag = document.createElement('span');
+  tag.className = 'scene-tag'; tag.textContent = '记忆里的风景';
+  wrapL.appendChild(tag);
+  const pill = document.createElement('span');
+  pill.className = 'remain-pill'; pill.id = 'remainPill';
+  wrapR.appendChild(pill);
+  buildTracker();
+  $('#sceneTitleName').textContent = `第 ${idx + 1} 站 · ${lv.name}`;
+  updateHUD();
+  if (announce) toast(`🚉 到达第 ${idx + 1} 站：${lv.name} · 本图 ${lv.diffs.length} 处不同 · 限时 3 分钟`, 2300);
+}
+
+/* ---------- 手机竖屏：按可用高度/宽度计算画面尺寸，一屏放下两张图 ---------- */
+function fitMobile(){
+  const root = document.documentElement;
+  const mq = window.matchMedia && window.matchMedia('(max-width: 900px) and (orientation: portrait)');
+  if (!mq || !mq.matches){ root.style.removeProperty('--m-img-w'); return; }
+  const stage = document.querySelector('.stage');
+  if (!stage) return;
+  const link = stage.querySelector('.link');
+  const stageH = stage.clientHeight;
+  const stageW = stage.clientWidth;
+  if (!stageH || !stageW) return;
+  const linkH = link ? link.offsetHeight : 16;
+  const gap = 4;
+  const panelH = (stageH - linkH - gap * 2) / 2;
+  const pad = 10;                       // 明信片左右 / 上下内边距合计
+  const hLimit = panelH - pad;
+  const wLimit = (stageW - pad) * 3 / 4;
+  const imgH = Math.max(96, Math.min(hLimit, wLimit));
+  const imgW = Math.floor(imgH * 4 / 3);
+  root.style.setProperty('--m-img-w', imgW + 'px');
+}
+
+function toSceneXY(wrap, clientX, clientY){
+  const svg = wrap.querySelector('svg');
+  try {
+    const ctm = svg.getScreenCTM();
+    if (ctm){
+      const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+      return { x: p.x, y: p.y };
+    }
+  } catch (e){}
+  const r = wrap.getBoundingClientRect();
+  return { x: (clientX - r.left) / r.width * 400, y: (clientY - r.top) / r.height * 300 };
+}
+
+/* ---------- 标记 / 点击判定 ---------- */
+function addMarker(wrap, d){
+  const m = document.createElement('span'); m.className = 'marker';
+  const rx = hitRx(d) + 1, ry = hitRy(d) + 1;
+  m.style.left = (d.x / 400 * 100) + '%';
+  m.style.top = (d.y / 300 * 100) + '%';
+  m.style.width = (2 * rx / 400 * 100) + '%';
+  m.style.height = (2 * ry / 300 * 100) + '%';
+  m.style.setProperty('--mc', TIERS[d.tier].color);
+  wrap.appendChild(m);
+}
+function wrongClick(wrap, x, y){
+  state.wrong++;
+  Sound.wrong();
+  const rip = document.createElement('span'); rip.className = 'ripple';
+  rip.style.left = (x / 400 * 100) + '%';
+  rip.style.top = (y / 300 * 100) + '%';
+  rip.style.width = '26px'; rip.style.height = '26px';
+  wrap.appendChild(rip);
+  setTimeout(() => rip.remove(), 540);
+  wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+  setTimeout(() => wrap.classList.remove('shake'), 360);
+}
+function onSceneClick(ev){
+  if (state.phase !== 'playing') return;
+  const wrap = ev.currentTarget;
+  const pos = toSceneXY(wrap, ev.clientX, ev.clientY);
+  const lv = LEVELS[state.levelIndex];
+  const found = state.found[state.levelIndex];
+  const pad = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 7 : 4;
+  let hit = null, best = Infinity, onFound = false;
+  for (const d of lv.diffs){
+    const rx = hitRx(d) + pad, ry = hitRy(d) + pad;
+    const nd = Math.hypot((pos.x - d.x) / rx, (pos.y - d.y) / ry);
+    if (nd > 1) continue;
+    if (found.has(d.id)){ onFound = true; continue; }
+    if (nd < best){ hit = d; best = nd; }
+  }
+  if (hit) registerFound(hit);
+  else if (!onFound) wrongClick(wrap, pos.x, pos.y);
+}
+function registerFound(d){
+  state.found[state.levelIndex].add(d.id);
+  addMarker(wrapL, d); addMarker(wrapR, d);
+  if (hintId === d.id) clearHint();
+  Sound.correct();
+  toast(`✨ 找到了（${TIERS[d.tier].name}）：${d.label}`, 1400);
+  updateHUD();
+  const lv = LEVELS[state.levelIndex];
+  if (state.found[state.levelIndex].size === lv.diffs.length) completeLevel();
+}
+function completeLevel(){
+  state.phase = 'levelclear';
+  const lv = LEVELS[state.levelIndex];
+  const base = lv.reward;
+  const bonus = state.hintsThisLevel === 0 ? PERFECT_BONUS : 0;
+  const speed = Math.floor(Math.max(0, state.timeLeft) / SPEED_UNIT) * SPEED_BONUS;
+  state.coins += base + bonus + speed;
+  if (bonus) state.perfectLevels++;
+  updateHUD();
+  updateTimer(true);
+  Sound.coin();
+  const isLast = state.levelIndex === LEVELS.length - 1;
+  setTimeout(() => {
+    if (isLast) showVictory(lv, base, bonus, speed);
+    else showLevelClear(lv, base, bonus, speed);
+  }, 560);
+}
+
+/* ---------- 提示 ---------- */
+function clearHint(){
+  if (hintTimeout){ clearTimeout(hintTimeout); hintTimeout = null; }
+  if (hintEl){ hintEl.remove(); hintEl = null; }
+  hintId = null;
+}
+function buyHint(){
+  if (state.phase !== 'playing') return;
+  if (state.coins < HINT_COST){ deny(btnHint, `提示需要 🪙 ${HINT_COST}，金币还不够，先过关赚金币吧`); return; }
+  const lv = LEVELS[state.levelIndex];
+  const found = state.found[state.levelIndex];
+  const left = lv.diffs.filter(d => !found.has(d.id));
+  if (!left.length) return;
+  let pool = left.filter(d => !state.hinted.has(d.id));
+  if (!pool.length) pool = left;
+  const d = pool[Math.floor(Math.random() * pool.length)];
+  state.coins -= HINT_COST;
+  state.hintCount++;
+  state.hintsThisLevel++;
+  state.hinted.add(d.id);
+  updateHUD();
+  Sound.hint();
+  clearHint();
+  hintId = d.id;
+  hintEl = document.createElement('span'); hintEl.className = 'hint-ring';
+  const rx = hitRx(d) + 5, ry = hitRy(d) + 5;
+  hintEl.style.left = (d.x / 400 * 100) + '%';
+  hintEl.style.top = (d.y / 300 * 100) + '%';
+  hintEl.style.width = (2 * rx / 400 * 100) + '%';
+  hintEl.style.height = (2 * ry / 300 * 100) + '%';
+  wrapR.appendChild(hintEl);
+  toast(`💌 TA 圈出了一处「${TIERS[d.tier].name}」不同：注意右边金色虚线圈`, 2400);
+  hintTimeout = setTimeout(() => { if (hintEl){ hintEl.remove(); hintEl = null; } hintId = null; hintTimeout = null; }, 3600);
+}
+
+/* ---------- 加时 ---------- */
+function buyTime(){
+  if (state.phase !== 'playing') return;
+  const cost = timeCost();
+  if (state.coins < cost){ deny(btnTime, `加时需要 🪙 ${cost}，金币还不够`); return; }
+  state.coins -= cost;
+  state.timeBuys++;
+  state.timeLeft += TIME_ADD;
+  updateHUD();
+  Sound.coin();
+  toast(`⏳ 时间 +${TIME_ADD} 秒！下一份加时需要 🪙 ${timeCost()}`, 2100);
+  const chip = $('#chipTimer');
+  chip.classList.remove('flash'); void chip.offsetWidth; chip.classList.add('flash');
+  setTimeout(() => chip.classList.remove('flash'), 900);
+}
+
+/* ---------- 最佳记录（localStorage，失败时静默忽略） ---------- */
+const BEST_KEY = 'together-spot-best-v3';
+function loadBest(){
+  try { const r = JSON.parse(localStorage.getItem(BEST_KEY) || 'null'); return r && typeof r === 'object' ? r : null; }
+  catch (e){ return null; }
+}
+function saveBest(r){ try { localStorage.setItem(BEST_KEY, JSON.stringify(r)); } catch (e){} }
+function isBetter(a, b){
+  if (!b) return true;
+  if (!!a.completed !== !!b.completed) return !!a.completed;
+  if (a.completed) return a.timeLeft > (b.timeLeft || 0);
+  return a.found > (b.found || 0);
+}
+function updateBest(rec){
+  const prev = loadBest();
+  if (isBetter(rec, prev)){ saveBest(rec); return true; }
+  return false;
+}
+function bestDesc(b){
+  return b.completed ? `5 站全通关 · 最后一图剩余 ${fmt(b.timeLeft)}` : `找到 ${b.found}/${TOTAL_DIFFS} 处，走过 ${b.levelsCleared || 0} 站`;
+}
+function bestLineHTML(){
+  const b = loadBest();
+  if (!b) return '';
+  return `<div class="best-line">🏆 最佳记录 · ${bestDesc(b)}</div>`;
+}
+
+/* ---------- 弹窗 ---------- */
+function openModal(html){
+  modal.innerHTML = `<div class="modal-card">${html}</div>`;
+  modal.classList.remove('hidden');
+  const card = modal.querySelector('.modal-card');
+  if (card) card.scrollTop = 0;
+}
+function closeModal(){ modal.classList.add('hidden'); }
+
+function startHTML(){
+  const best = loadBest();
+  const rewards = LEVELS.map(lv => lv.reward).join(' / ');
+  return `
+    <div class="kicker">♥ 在一起 · 找不同</div>
+    <h1>把世界，<em>一起看一遍</em></h1>
+    <p class="lead">你在屏幕这头，TA 在屏幕那头。5 幅世界风景，每幅悄悄改动了 ${LEVELS[0].diffs.length} 处细节——简单、中等、困难各 5 处，每幅图限时 3 分钟。一人盯左边，一人盯右边，点出不一样的地方。</p>
+    <div class="rule-grid">
+      <div class="rule"><div class="big">3:00</div><div class="small">每幅图倒计时</div></div>
+      <div class="rule"><div class="big">${LEVELS[0].diffs.length} × ${LEVELS.length}</div><div class="small">每幅 ${LEVELS[0].diffs.length} 处 · 共 ${TOTAL_DIFFS} 处</div></div>
+      <div class="rule"><div class="big">5·5·5</div><div class="small">简单 / 中等 / 困难</div></div>
+    </div>
+    <div class="economy">
+      <div class="row"><span class="k">过关奖励</span><span>5 站依次 <b>${rewards}</b> 金币；零提示 <b>+${PERFECT_BONUS}</b>；每剩 ${SPEED_UNIT} 秒 <b>+${SPEED_BONUS}</b></span></div>
+      <div class="row"><span class="k">提示</span><span>每处不同 <b>${HINT_COST} 金币</b>，TA 会替你圈出方向</span></div>
+      <div class="row"><span class="k">加时</span><span><b>+${TIME_ADD} 秒</b> 首次 ${TIME_BASE} 金币，之后每买一次贵 ${TIME_STEP} 金币</span></div>
+    </div>
+    <button type="button" class="btn-primary" data-action="start">开始环球找茬</button>
+    <div class="best-line">${best ? `🏆 最佳记录 · ${bestDesc(best)}` : '📱 小提示：手机横屏或电脑上并排对比更清楚'}</div>
+  `;
+}
+
+function showLevelClear(lv, base, bonus, speed){
+  const next = LEVELS[state.levelIndex + 1];
+  const gain = base + bonus + speed;
+  openModal(`
+    <div class="kicker">♥ 第 ${state.levelIndex + 1} 站 · 通关</div>
+    <div class="clear-head">
+      <div class="medal">🏅</div>
+      <h1>${lv.city}，${lv.diffs.length} 处全找到了！</h1>
+    </div>
+    <p class="lead">${lv.line}</p>
+    <div class="reward-box">
+      <div class="reward-row"><span>通关奖励</span><b>+${base} 🪙</b></div>
+      <div class="reward-row"><span>省时奖励（本图剩 ${fmt(state.timeLeft)}）</span><b>+${speed} 🪙</b></div>
+      <div class="reward-row"><span>默契加成（本关零提示）</span><b>${bonus ? `+${bonus} 🪙` : '—'}</b></div>
+      <div class="reward-row total"><span>本关入账</span><b>+${gain} 🪙</b></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><span>下一站</span><b>${next.city} · ${next.diffs.length} 处</b></div>
+      <div class="stat"><span>本关成绩</span><b>${lv.diffs.length} / ${lv.diffs.length} 处</b></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" data-action="next">继续前往下一站 →</button>
+    </div>
+    <div class="best-line">当前金币 <b style="color:#ffdfae">🪙 ${state.coins}</b> · 下一站倒计时回到 03:00，可先兑换提示或加时</div>
+  `);
+}
+
+function gradeOf(){
+  if (state.timeBuys === 0 && state.hintCount <= 2) return { icon:'💞', text:'心有灵犀' };
+  if (state.timeBuys <= 2 && state.hintCount <= 6) return { icon:'💛', text:'默契满分' };
+  return { icon:'🌍', text:'最佳旅伴' };
+}
+
+function showVictory(lv, base, bonus, speed){
+  state.phase = 'victory';
+  updateTimer(true);
+  const rec = { completed:true, found:TOTAL_DIFFS, levelsCleared:LEVELS.length, timeLeft:Math.ceil(state.timeLeft), date:Date.now() };
+  const isNew = updateBest(rec);
+  Sound.win();
+  confettiHearts(28);
+  const g = gradeOf();
+  openModal(`
+    <div class="kicker">♥ 环球旅程 · 全部完成</div>
+    <h1>你们把世界，<em>一起找回来了</em></h1>
+    <p class="lead">五幅世界风景、每幅 15 处细节，一共 ${TOTAL_DIFFS} 处不同全部找齐！距离再远，看到的也可以是同一片风景。</p>
+    <div class="grade"><span>${g.icon}</span>${g.text}</div>
+    <div class="reward-box">
+      <div class="reward-row"><span>最后一站 · ${lv.city} 通关奖励</span><b>+${base} 🪙</b></div>
+      <div class="reward-row"><span>省时奖励（本图剩 ${fmt(state.timeLeft)}）</span><b>+${speed} 🪙</b></div>
+      <div class="reward-row"><span>本关零提示加成</span><b>${bonus ? `+${bonus} 🪙` : '—'}</b></div>
+      <div class="reward-row total"><span>旅程结束 · 金币结余</span><b>🪙 ${state.coins}</b></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><span>找到不同</span><b>${TOTAL_DIFFS} / ${TOTAL_DIFFS}</b></div>
+      <div class="stat"><span>零提示关卡</span><b>${state.perfectLevels} / ${LEVELS.length}</b></div>
+      <div class="stat"><span>使用提示</span><b>${state.hintCount} 次</b></div>
+      <div class="stat"><span>购买加时</span><b>${state.timeBuys} 次</b></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" data-action="retry">再玩一次</button>
+      <button type="button" class="btn-ghost" data-action="share">复制成绩给 TA</button>
+    </div>
+    ${isNew ? '<div class="best-line">🏆 刷新最佳记录！</div>' : bestLineHTML()}
+  `);
+}
+
+function timeUp(){
+  if (state.phase !== 'playing') return;
+  state.timeLeft = 0;
+  state.phase = 'gameover';
+  updateTimer(true);
+  Sound.lose();
+  const found = totalFound();
+  const levelsCleared = state.levelIndex;
+  const rec = { completed:false, found, levelsCleared, timeLeft:0, date:Date.now() };
+  const isNew = updateBest(rec);
+  openModal(`
+    <div class="kicker">⏳ 这一幅的时间到</div>
+    <h1>三分钟到了，<em>风景还没看完</em></h1>
+    <p class="lead">没关系，旅行本来就会留一点遗憾。下次记得多留意天空和边角的小细节，或者提前用金币换“加时”，给自己多留 15 秒。</p>
+    <div class="stat-grid">
+      <div class="stat"><span>已通关</span><b>${levelsCleared} 站</b></div>
+      <div class="stat"><span>找到不同</span><b>${found} / ${TOTAL_DIFFS}</b></div>
+      <div class="stat"><span>获得金币</span><b>🪙 ${state.coins}</b></div>
+      <div class="stat"><span>使用提示</span><b>${state.hintCount} 次</b></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" data-action="retry">再试一次</button>
+      <button type="button" class="btn-ghost" data-action="share">把进度发给 TA</button>
+    </div>
+    ${isNew ? '<div class="best-line">🏆 刷新最佳记录！</div>' : bestLineHTML()}
+  `);
+}
+
+/* ---------- 重新开始确认 ---------- */
+function askRestart(){
+  if (state.phase !== 'playing') return;
+  prevPhase = 'playing';
+  state.phase = 'confirm';
+  updateTimer(true);
+  Sound.click();
+  openModal(`
+    <div class="kicker">↻ 重新开始</div>
+    <h1>要重新出发吗？</h1>
+    <p class="lead">当前进度、金币和已找到的不同都会清空，倒计时会回到 03:00。</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" data-action="restart-yes">重新出发</button>
+      <button type="button" class="btn-ghost" data-action="restart-no">继续这一局</button>
+    </div>
+  `);
+}
+function cancelRestart(){
+  if (state.phase !== 'confirm') return;
+  state.phase = prevPhase || 'playing';
+  updateTimer(true);
+  closeModal();
+}
+
+/* ---------- 开局 / 下一关 / 重置 ---------- */
+function resetRun(){
+  state.coins = 0;
+  state.timeLeft = TOTAL_TIME;
+  state.timeBuys = 0;
+  state.hintCount = 0;
+  state.hintsThisLevel = 0;
+  state.perfectLevels = 0;
+  state.wrong = 0;
+  state.hinted = new Set();
+  state.found = LEVELS.map(() => new Set());
+  state.levelIndex = 0;
+  state.shownSec = null;
+  clearHint();
+  toastEl.classList.remove('show');
+}
+function startGame(){
+  resetRun();
+  state.phase = 'playing';
+  loadLevel(0, true);
+  closeModal();
+}
+function nextLevel(){
+  if (state.phase !== 'levelclear') return;
+  state.levelIndex++;
+  state.phase = 'playing';
+  loadLevel(state.levelIndex, true);
+  closeModal();
+}
+
+/* ---------- 分享 / 复制成绩 ---------- */
+function legacyCopy(t){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e){ return false; }
+}
+function copyText(t){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(t).then(() => true).catch(() => legacyCopy(t));
+    }
+  } catch (e){}
+  return Promise.resolve(legacyCopy(t));
+}
+function shareResult(){
+  const victory = state.phase === 'victory';
+  const found = victory ? TOTAL_DIFFS : totalFound();
+  const txt = victory
+    ? `我们把《在一起 · 找不同》的 5 幅世界风景全找齐了：每幅 15 处、共 ${TOTAL_DIFFS} 处不同，巴黎、富士山、威尼斯、金字塔、圣托里尼全部通关，默契评级「${gradeOf().text}」💛 你也和 TA 来试试？`
+    : `我在《在一起 · 找不同》里找到了 ${found}/${TOTAL_DIFFS} 处不同，走过 ${state.levelIndex} 站，每幅图 15 处小细节太难了，你来帮我一起找？`;
+  copyText(txt).then(ok => {
+    toast(ok ? '📋 已复制，去发给 TA 吧 ♥' : '复制没成功，截个图发给 TA 吧 ♥', 2200);
+  });
+}
+
+/* ---------- 撒花 ---------- */
+function confettiHearts(n){
+  const icons = ['♥', '💛', '💗', '✦', '💞'];
+  for (let i = 0; i < n; i++){
+    const s = document.createElement('span');
+    s.className = 'float-heart';
+    s.textContent = icons[i % icons.length];
+    s.style.left = (6 + Math.random() * 88) + 'vw';
+    s.style.fontSize = (14 + Math.random() * 18) + 'px';
+    s.style.animationDelay = (Math.random() * 0.6) + 's';
+    s.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 4600);
+  }
+}
+
+/* ---------- 主循环（倒计时） ---------- */
+let lastTs = performance.now();
+function tick(now){
+  const dt = Math.min(0.5, Math.max(0, (now - lastTs) / 1000));
+  lastTs = now;
+  if (state.phase === 'playing' && state.timeLeft > 0){
+    state.timeLeft = Math.max(0, state.timeLeft - dt);
+    updateTimer(false);
+    if (state.timeLeft <= 0) timeUp();
+  }
+}
+setInterval(() => tick(performance.now()), 100);
+
+/* ---------- 事件绑定 ---------- */
+wrapL.addEventListener('click', onSceneClick);
+wrapR.addEventListener('click', onSceneClick);
+btnHint.addEventListener('click', buyHint);
+btnTime.addEventListener('click', buyTime);
+btnRestart.addEventListener('click', askRestart);
+btnSound.addEventListener('click', () => {
+  Sound.on = !Sound.on;
+  btnSound.textContent = Sound.on ? '🔊' : '🔇';
+  btnSound.title = Sound.on ? '关闭音效' : '打开音效';
+  if (Sound.on) Sound.click();
+});
+modal.addEventListener('click', (ev) => {
+  const btn = ev.target.closest('[data-action]');
+  if (!btn){
+    if (ev.target === modal && state.phase === 'confirm') cancelRestart();
+    return;
+  }
+  const act = btn.dataset.action;
+  Sound.click();
+  if (act === 'start' || act === 'retry' || act === 'restart-yes') startGame();
+  else if (act === 'next') nextLevel();
+  else if (act === 'share') shareResult();
+  else if (act === 'restart-no') cancelRestart();
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && state.phase === 'confirm') cancelRestart();
+});
+
+window.addEventListener('resize', fitMobile);
+window.addEventListener('orientationchange', () => setTimeout(fitMobile, 120));
+window.addEventListener('load', fitMobile);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fitMobile);
+
+/* ---------- 启动 ---------- */
+function init(){
+  if (DEBUG_START >= 0 && DEBUG_START < LEVELS.length){
+    resetRun();
+    state.levelIndex = DEBUG_START;
+    state.phase = 'playing';
+    loadLevel(DEBUG_START, false);
+    closeModal();
+  } else {
+    state.phase = 'start';
+    loadLevel(0, false);
+    openModal(startHTML());
+  }
+  fitMobile();
+  setTimeout(fitMobile, 80);
+  setTimeout(fitMobile, 400);
+}
+init();
+
+})();
+</script>
+</body>
+</html>
