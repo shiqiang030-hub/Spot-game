@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>在一起 · 找不同 — 异地情侣的环球找茬手账</title>
+<title>在一起 · 找不同 · 实景版 — 异地情侣的环球找茬手账</title>
 <style>
 :root{
   --ink:#fbf3e8; --muted:#c9b8cf; --faint:#9d8cab;
@@ -177,6 +177,32 @@ button, .scene-wrap{-webkit-tap-highlight-color:transparent;}
 .remain-pill.done{background:rgba(28,74,60,.82); border-color:rgba(127,227,196,.6); color:#c9f7e7;}
 .scene-tag{display:none;}
 
+/* ---------- 实景照片加载 / 历史记录 ---------- */
+.scene-loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:12px; text-align:center; font-size:13px; letter-spacing:2px; color:#ecd9c4; background:radial-gradient(circle at 50% 40%, rgba(96,64,138,.6), rgba(18,12,36,.94));}
+.btn-hist{width:44px; padding:0; justify-content:center; font-size:17px; background:rgba(255,255,255,.06); border-color:var(--line); color:#f0e3d3;}
+.btn-hist:hover{background:rgba(255,255,255,.13);}
+.btn-block{width:100%; margin-top:8px;}
+.resume-box{display:flex; flex-direction:column; gap:4px; background:rgba(134,227,194,.1); border:1px dashed rgba(134,227,194,.45); border-radius:14px; padding:11px 14px; margin:2px 0 12px; font-size:12.5px; line-height:1.6; color:#cfe6dd; text-align:left;}
+.resume-box b{color:#b9f5df; font-size:13.5px; letter-spacing:.5px;}
+.hist-preview{margin-top:16px; background:rgba(0,0,0,.16); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;}
+.hist-preview-head{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:#e8d8c6;}
+.hist-preview-head b{font-size:12.5px; letter-spacing:1px; color:#ffdca6; font-weight:600;}
+.link-btn{appearance:none; background:none; border:none; color:#ffb1c1; font-size:12px; cursor:pointer; padding:2px 0; letter-spacing:.5px; white-space:nowrap;}
+.link-btn:hover{text-decoration:underline;}
+.hist-list{display:flex; flex-direction:column; gap:7px; margin:12px 0; max-height:44vh; overflow:auto; padding-right:2px;}
+.hist-row{display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:9px 11px;}
+.hist-ic{flex:0 0 auto; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:14px; background:rgba(255,209,102,.14);}
+.hist-row.over .hist-ic{background:rgba(255,143,166,.16);}
+.hist-row.quit .hist-ic{background:rgba(160,150,200,.16);}
+.hist-main{display:flex; flex-direction:column; gap:3px; min-width:0;}
+.hist-main b{font-size:13px; color:#f6ead9; letter-spacing:.3px; font-weight:600; line-height:1.4;}
+.hist-main span{font-size:11px; color:var(--muted); letter-spacing:.3px; line-height:1.5;}
+.hist-empty{padding:16px 10px; text-align:center; font-size:12.5px; color:var(--muted); line-height:1.8;}
+.credit-box{display:flex; flex-direction:column; gap:3px; background:rgba(0,0,0,.15); border:1px dashed rgba(255,255,255,.16); border-radius:12px; padding:9px 12px; margin:10px 0 2px; font-size:10.5px; line-height:1.6; color:#b9a8bd;}
+.credit-box b{font-size:11px; color:#d9c7a8; letter-spacing:.5px; margin-bottom:1px;}
+.credit-box i{font-style:normal; opacity:.75;}
+#histModal{z-index:86;}
+
 /* ---------- responsive ---------- */
 /* ---------- 手机竖屏：一屏内同时显示两张图 + 数量提醒 + 按钮 ---------- */
 @media (max-width: 900px) and (orientation: portrait){
@@ -226,7 +252,15 @@ button, .scene-wrap{-webkit-tap-highlight-color:transparent;}
   .scene-title{display:none;}
   .controls{width:100%; gap:6px; flex-wrap:nowrap;}
   .controls .btn{flex:1; justify-content:center; height:44px; padding:0 8px; font-size:13px; gap:6px; border-radius:11px;}
+  .controls .btn-hist{flex:0 0 44px; padding:0; font-size:16px;}
   .price{font-size:11px; padding:2px 6px;}
+  .hist-list{max-height:38vh;}
+  .hist-preview{margin-top:12px; padding:9px 10px;}
+  .hist-row{padding:8px 9px; gap:8px;}
+  .hist-main b{font-size:12px;}
+  .hist-main span{font-size:10.5px;}
+  .resume-box{padding:9px 11px; font-size:11.5px; margin-bottom:10px;}
+  .resume-box b{font-size:12.5px;}
 
   .toast{top:calc(44px + env(safe-area-inset-top)); font-size:12px; padding:8px 13px; border-radius:12px;}
   .modal-layer{padding:10px;}
@@ -376,12 +410,14 @@ button, .scene-wrap{-webkit-tap-highlight-color:transparent;}
     <div class="controls">
       <button type="button" class="btn btn-hint" id="btnHint">&#128161; 提示 <span class="price">&#129689; 15</span></button>
       <button type="button" class="btn btn-time" id="btnTime">&#9203; 加时 +15s <span class="price">&#129689; 20</span></button>
+      <button type="button" class="btn btn-hist" id="btnHistory" title="历史记录" aria-label="历史记录">&#128220;</button>
     </div>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-layer hidden" id="modal" role="dialog" aria-modal="true"></div>
+<div class="modal-layer hidden" id="histModal" role="dialog" aria-modal="true" aria-label="历史记录"></div>
 
 <script>
 (function(){
@@ -813,14 +849,184 @@ function sceneSantorini(uid, d){
 }
 
 /* ============================================================
+ *  实景照片场景：一张真实照片 + 程序化的局部改动（SVG 400x300 坐标系）
+ *  d = 当前“不同之处”集合：左边为空集（原图），右边包含本关全部不同 id
+ *  每处改动用一个羽化蒙版圈出：克隆（换一块）、放大、镜像、倒置、染色、调色等
+ * ============================================================ */
+function escAttr(s){
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+function clampShift(v, c, r, max){
+  const lo = c + r - max, hi = c - r;
+  if (lo > hi) return 0;
+  return Math.max(lo, Math.min(hi, v));
+}
+function useBase(uid, attrs){
+  return `<use href="#base${uid}" xlink:href="#base${uid}" ${attrs || ''}/>`;
+}
+function photoScene(uid, d, lv, url){
+  const on = id => d.has(id);
+  const defs = [
+    `<radialGradient id="fade${uid}" cx="50%" cy="50%" r="50%">` +
+      `<stop offset="0" stop-color="#fff" stop-opacity="1"/>` +
+      `<stop offset="0.55" stop-color="#fff" stop-opacity="1"/>` +
+      `<stop offset="1" stop-color="#fff" stop-opacity="0"/>` +
+    `</radialGradient>`
+  ];
+  let body = '', k = 0;
+  for (const diff of lv.diffs){
+    if (!on(diff.id)) continue;
+    const m = diff.mod || { t:'tint', c:'#ff9a6b', a:0.25 };
+    const mrx = diff.rx != null ? diff.rx : diff.r;
+    const mry = diff.ry != null ? diff.ry : diff.r;
+    const mid = 'mk' + uid + (k++);
+    defs.push(`<mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="300"><ellipse cx="${diff.x}" cy="${diff.y}" rx="${mrx}" ry="${mry}" fill="url(#fade${uid})"/></mask>`);
+    let inner = '';
+    if (m.t === 'clone'){
+      const dx = clampShift(m.dx || 0, diff.x, mrx, 400);
+      const dy = clampShift(m.dy || 0, diff.y, mry, 300);
+      inner = useBase(uid, `transform="translate(${dx} ${dy})"`);
+    } else if (m.t === 'zoom'){
+      const s = m.s || 1.4;
+      inner = useBase(uid, `transform="translate(${diff.x} ${diff.y}) scale(${s}) translate(${-diff.x} ${-diff.y})"`);
+    } else if (m.t === 'mirror'){
+      inner = useBase(uid, `transform="translate(${2 * diff.x} 0) scale(-1 1)"`);
+    } else if (m.t === 'rot180'){
+      inner = useBase(uid, `transform="translate(${2 * diff.x} ${2 * diff.y}) scale(-1 -1)"`);
+    } else if (m.t === 'tint'){
+      inner = `<rect x="0" y="0" width="400" height="300" fill="${m.c || '#ff9a6b'}" opacity="${m.a == null ? 0.25 : m.a}"/>`;
+    } else {
+      const fid = 'fx' + uid + (k++);
+      if (m.t === 'desat' || m.t === 'vivid'){
+        const v = m.t === 'desat' ? (m.v == null ? 0 : m.v) : (m.v || 1.8);
+        defs.push(`<filter id="${fid}" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="${v}"/></filter>`);
+      } else if (m.t === 'hue'){
+        defs.push(`<filter id="${fid}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${m.deg || 60}"/></filter>`);
+      } else {
+        const slope = m.t === 'dark' ? (m.k || 0.75) : (m.k || 1.22);
+        const intercept = m.t === 'dark' ? -0.02 : (m.t === 'light' ? 0.03 : 0);
+        defs.push(`<filter id="${fid}" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="${slope}" intercept="${intercept}"/><feFuncG type="linear" slope="${slope}" intercept="${intercept}"/><feFuncB type="linear" slope="${slope}" intercept="${intercept}"/></feComponentTransfer></filter>`);
+      }
+      inner = useBase(uid, `filter="url(#${fid})"`);
+    }
+    body += `<g mask="url(#${mid})">${inner}</g>`;
+  }
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="${escAttr(lv.photo.alt || lv.name)}">
+    <defs>${defs.join('')}</defs>
+    <rect width="400" height="300" fill="#120e24"/>
+    <g id="base${uid}"><image href="${escAttr(url)}" xlink:href="${escAttr(url)}" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid slice" referrerpolicy="no-referrer"/></g>
+    ${body}
+  </svg>`;
+}
+
+/* ============================================================
+ *  实景照片：按顺序尝试多个来源（Wikimedia 直连 / 新域名 / wsrv 代理 / allorigins 代理）
+ *  全部失败时退回插画模式，保证游戏还能玩
+ * ============================================================ */
+const photoState = {};
+function photoUrls(lv){
+  const b = lv.photo.base;
+  return [
+    b,
+    b.replace('https://upload.wikimedia.org/', 'https://thumb.wikimedia.org/'),
+    'https://wsrv.nl/?url=' + b.replace(/^https?:\/\//, '') + '&w=1280',
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(b)
+  ];
+}
+function testImage(url, ms){
+  return new Promise(resolve => {
+    const img = new Image();
+    let done = false;
+    const finish = ok => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      img.onload = img.onerror = null;
+      if (!ok){ try { img.src = ''; } catch (e){} }
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), ms || 4500);
+    img.onload = () => finish(img.naturalWidth > 0);
+    img.onerror = () => finish(false);
+    try { img.referrerPolicy = 'no-referrer'; } catch (e){}
+    try { img.decoding = 'async'; } catch (e){}
+    img.src = url;
+  });
+}
+function raceImages(urls, ms){
+  return new Promise(resolve => {
+    let left = urls.length, done = false;
+    if (!left){ resolve(null); return; }
+    urls.forEach(u => {
+      testImage(u, ms).then(ok => {
+        left--;
+        if (done) return;
+        if (ok){ done = true; resolve(u); }
+        else if (left === 0){ done = true; resolve(null); }
+      });
+    });
+  });
+}
+function resolvePhoto(lv, force){
+  const cur = photoState[lv.id];
+  if (cur){
+    if (cur.status === 'ok') return Promise.resolve({ ok:true, url:cur.url });
+    if (cur.status === 'pending') return cur.promise;
+    if (cur.status === 'fail'){
+      const age = Date.now() - cur.ts;
+      if (age < 15000 && !(force && age > 8000)) return Promise.resolve({ ok:false });
+    }
+  }
+  const entry = { status:'pending', ts: Date.now(), url:null, promise:null };
+  entry.promise = (async () => {
+    const urls = photoUrls(lv);
+    let hit = (await testImage(urls[0], 4000)) ? urls[0] : await raceImages(urls.slice(1), 4500);
+    if (hit){ entry.status = 'ok'; entry.url = hit; return { ok:true, url:hit }; }
+    entry.status = 'fail'; entry.ts = Date.now(); return { ok:false };
+  })();
+  photoState[lv.id] = entry;
+  return entry.promise;
+}
+
+/* 把 15 条改动数据压成一行一条： [key, tier, x, y, rx, ry, label, mod] */
+function df(prefix, rows){
+  return rows.map(r => ({
+    id: prefix + '_' + r[0], tier: r[1], x: r[2], y: r[3], rx: r[4], ry: r[5], label: r[6], mod: r[7]
+  }));
+}
+
+/* ============================================================
  *  关卡与差异数据：每幅图 15 处（简单 5 + 中等 5 + 困难 5），共 75 处
- *  r 表示圆形热区；rx/ry 表示椭圆热区；tier 为难度等级
+ *  diffs      = 实景照片版的 15 处改动（带 mod 程序化改图参数）
+ *  illoDiffs  = 插画兜底版的 15 处（沿用 v3 的插画数据，照片加载失败时使用）
  * ============================================================ */
 const LEVELS = [
   {
-    id:'paris', city:'巴黎', name:'巴黎 · 塞纳河畔', reward:40, render:sceneParis,
-    line:'塞纳河的晚霞、铁塔、热气球和小船，15 处细节全都被你们对上了。',
-    diffs:[
+    id:'paris', city:'巴黎', name:'巴黎 · 铁塔下的餐桌', reward:40, render:sceneParis,
+    line:'埃菲尔铁塔下的餐桌、杯子和人们，15 处实景细节又回到了记忆里的样子。',
+    photo:{
+      base:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Eiffel_Tower_people_dining_%28Unsplash%29.jpg/1280px-Eiffel_Tower_people_dining_%28Unsplash%29.jpg',
+      alt:'埃菲尔铁塔餐厅里用餐的人们（实景照片）',
+      credit:'Les Anderson（Unsplash）· CC0 · Wikimedia Commons'
+    },
+    diffs: df('p', [
+      ['a','easy',56,46,34,17,'左上角被旁边的画面盖住了一块',{t:'clone',dx:-72,dy:10}],
+      ['b','easy',322,118,38,30,'这一片染上了暖橘色的光',{t:'tint',c:'#ff9a4d',a:0.30}],
+      ['c','easy',112,150,32,32,'这一块被悄悄放大了',{t:'zoom',s:1.55}],
+      ['d','easy',348,270,32,18,'右下角被换成了旁边的一小块',{t:'clone',dx:64,dy:-8}],
+      ['e','easy',200,46,40,22,'顶部这一片泛起了粉红色',{t:'tint',c:'#ff6b8a',a:0.26}],
+      ['f','mid',326,60,26,22,'右上角这一块被放大了',{t:'zoom',s:1.38}],
+      ['g','mid',70,110,24,18,'左边这一片泛起了暖黄色',{t:'tint',c:'#ffd166',a:0.24}],
+      ['h','mid',64,214,24,24,'左下这一块被放大了',{t:'zoom',s:1.42}],
+      ['i','mid',214,252,36,16,'这一片泛起了冷蓝色',{t:'tint',c:'#5b8cff',a:0.24}],
+      ['j','mid',152,96,26,22,'这一片颜色变浓了',{t:'vivid',v:1.7}],
+      ['k','hard',256,196,17,16,'这一小块褪了色',{t:'desat',v:0.15}],
+      ['l','hard',142,242,20,14,'这一片暗了下来',{t:'dark',k:0.72}],
+      ['m','hard',298,176,14,14,'这一小块被放大了',{t:'zoom',s:1.30}],
+      ['n','hard',34,262,17,14,'左下角这一小块暗了一点',{t:'dark',k:0.76}],
+      ['o','hard',374,210,15,18,'这一小块亮了一点',{t:'light',k:1.22}]
+    ]),
+    illoDiffs:[
       {id:'p_boat',    tier:'easy', x:251, y:263, r:20,  label:'河面上的小船'},
       {id:'p_cloud',   tier:'easy', x:85,  y:92,  rx:46, ry:18, label:'左边的大云朵'},
       {id:'p_trees',   tier:'easy', x:374, y:255, rx:25, ry:19, label:'右岸的灌木丛'},
@@ -839,9 +1045,31 @@ const LEVELS = [
     ]
   },
   {
-    id:'fuji', city:'富士山', name:'富士山 · 樱花湖畔', reward:50, render:sceneJapan,
-    line:'雪顶、鸟居、锦鲤和小船，湖边的 15 处细节又恢复了记忆里的样子。',
-    diffs:[
+    id:'tokyo', city:'东京', name:'东京 · 涩谷十字路口', reward:50, render:sceneJapan,
+    line:'涩谷街头的人潮、招牌和车流，15 处实景细节又回到了记忆里的样子。',
+    photo:{
+      base:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Shibuya_Crossing_%2853083520646%29.jpg/1280px-Shibuya_Crossing_%2853083520646%29.jpg',
+      alt:'东京涩谷十字路口的人潮（实景照片）',
+      credit:'Dick Thomas Johnson · CC BY 2.0 · Wikimedia Commons'
+    },
+    diffs: df('t', [
+      ['a','easy',60,44,34,18,'左上角被旁边的画面盖住了一块',{t:'clone',dx:-76,dy:8}],
+      ['b','easy',320,130,40,32,'这一片染上了暖橘色的光',{t:'tint',c:'#ff9a4d',a:0.28}],
+      ['c','easy',200,196,36,34,'人潮这一块被悄悄放大了',{t:'zoom',s:1.5}],
+      ['d','easy',346,268,34,18,'右下角被换成了旁边的一小块',{t:'clone',dx:72,dy:-8}],
+      ['e','easy',250,50,36,22,'上方这一片褪成了灰白色',{t:'desat',v:0}],
+      ['f','mid',330,52,26,16,'这一块被左右翻了个面',{t:'mirror'}],
+      ['g','mid',70,150,24,20,'左边这一块被换成了旁边的画面',{t:'clone',dx:-58,dy:10}],
+      ['h','mid',78,250,26,22,'左下方这一块被放大了',{t:'zoom',s:1.4}],
+      ['i','mid',206,258,36,16,'这一片泛起了冷蓝色',{t:'tint',c:'#5b8cff',a:0.24}],
+      ['j','mid',150,74,22,14,'这一块被倒了个个儿',{t:'rot180'}],
+      ['k','hard',150,248,19,16,'这一小块颜色变浓了',{t:'vivid',v:1.8}],
+      ['l','hard',260,176,18,14,'这一小块暗了下来',{t:'dark',k:0.74}],
+      ['m','hard',320,220,14,14,'这一小块被放大了',{t:'zoom',s:1.32}],
+      ['n','hard',30,262,16,14,'左下角被换了一小块画面',{t:'clone',dx:-44,dy:10}],
+      ['o','hard',374,204,14,18,'这一小块亮了一点',{t:'light',k:1.22}]
+    ]),
+    illoDiffs:[
       {id:'j_cloud',   tier:'easy', x:80,  y:92,  rx:42, ry:15, label:'山边的大云朵'},
       {id:'j_snow',    tier:'easy', x:160, y:99,  rx:28, ry:22, label:'富士山的雪顶'},
       {id:'j_boat',    tier:'easy', x:206, y:267, rx:25, ry:18, label:'湖面上的小木船'},
@@ -861,8 +1089,30 @@ const LEVELS = [
   },
   {
     id:'venice', city:'威尼斯', name:'威尼斯 · 运河黄昏', reward:60, render:sceneVenice,
-    line:'圆月、钟楼、贡多拉和船夫，运河上的 15 处细节都被你们记住了。',
-    diffs:[
+    line:'落日、贡多拉、船夫和运河，15 处实景细节都被你们记住了。',
+    photo:{
+      base:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Evening_sun_in_Venice%2C_Gondolier_and_gondola%2C_Venice%2C_Italy.jpg/1280px-Evening_sun_in_Venice%2C_Gondolier_and_gondola%2C_Venice%2C_Italy.jpg',
+      alt:'威尼斯黄昏的贡多拉与船夫（实景照片）',
+      credit:'Vyacheslav Argenberg · CC BY 4.0 · Wikimedia Commons'
+    },
+    diffs: df('v', [
+      ['a','easy',64,44,36,18,'左上角天空被换成了旁边的一块',{t:'clone',dx:-78,dy:6}],
+      ['b','easy',316,104,38,28,'这一片染上了暖橘色的光',{t:'tint',c:'#ff8a4d',a:0.30}],
+      ['c','easy',70,268,34,18,'左下水面被换成了旁边的一块',{t:'clone',dx:-70,dy:-8}],
+      ['d','easy',150,160,32,30,'这一块被悄悄放大了',{t:'zoom',s:1.5}],
+      ['e','easy',330,246,36,24,'右下方这一片暗了下来',{t:'dark',k:0.7}],
+      ['f','mid',320,46,28,16,'这一块被左右翻了个面',{t:'mirror'}],
+      ['g','mid',250,38,26,14,'顶部这一块被换成了旁边的一块',{t:'clone',dx:52,dy:8}],
+      ['h','mid',88,180,24,24,'左边这一块被放大了',{t:'zoom',s:1.4}],
+      ['i','mid',208,258,36,16,'这一片泛起了冷蓝色',{t:'tint',c:'#5b8cff',a:0.24}],
+      ['j','mid',150,72,22,14,'这一块被倒了个个儿',{t:'rot180'}],
+      ['k','hard',286,170,18,16,'这一小块颜色变浓了',{t:'vivid',v:1.75}],
+      ['l','hard',58,218,18,14,'这一小块暗了下来',{t:'dark',k:0.75}],
+      ['m','hard',352,190,14,14,'这一小块被放大了',{t:'zoom',s:1.3}],
+      ['n','hard',368,66,16,13,'右上角被换了一小块天空',{t:'clone',dx:56,dy:6}],
+      ['o','hard',130,110,16,16,'这一小块亮了一点',{t:'light',k:1.24}]
+    ]),
+    illoDiffs:[
       {id:'v_cloud',   tier:'easy', x:80,  y:49,  rx:37, ry:13, label:'天边的大云朵'},
       {id:'v_moon',    tier:'easy', x:190, y:62,  r:28,  label:'黄昏的圆月'},
       {id:'v_campanile',tier:'easy',x:367, y:86,  rx:19, ry:66, label:'远处的钟楼'},
@@ -881,9 +1131,31 @@ const LEVELS = [
     ]
   },
   {
-    id:'egypt', city:'埃及', name:'埃及 · 金字塔日落', reward:70, render:sceneEgypt,
-    line:'骆驼、骑手、绿洲和落日，沙海上的 15 处细节全都被你们对上了。',
-    diffs:[
+    id:'egypt', city:'埃及', name:'吉萨 · 金字塔与骆驼', reward:70, render:sceneEgypt,
+    line:'金字塔、骆驼和骑骆驼的游客，沙海上的 15 处实景细节全都被你们对上了。',
+    photo:{
+      base:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Camel_and_the_pyramids.jpg/1280px-Camel_and_the_pyramids.jpg',
+      alt:'吉萨金字塔前骑骆驼的游客（实景照片）',
+      credit:'kallerna · CC BY-SA 3.0 · Wikimedia Commons'
+    },
+    diffs: df('e', [
+      ['a','easy',60,42,34,16,'左上角的天空被换成了旁边一块',{t:'clone',dx:-74,dy:6}],
+      ['b','easy',318,110,38,30,'这一片染上了暖橘色的光',{t:'tint',c:'#ff8a4d',a:0.30}],
+      ['c','easy',230,232,34,28,'骆驼和骑手这一块被放大了',{t:'zoom',s:1.5}],
+      ['d','easy',66,268,34,16,'左下沙地被换成了旁边的一块',{t:'clone',dx:-68,dy:-8}],
+      ['e','easy',198,38,36,18,'顶部天空褪成了灰白色',{t:'desat',v:0}],
+      ['f','mid',330,48,26,15,'这一块被左右翻了个面',{t:'mirror'}],
+      ['g','mid',74,120,22,16,'左边这一块被换成了旁边的画面',{t:'clone',dx:-50,dy:10}],
+      ['h','mid',100,244,24,22,'左下方这一块被放大了',{t:'zoom',s:1.4}],
+      ['i','mid',300,262,36,16,'这一片泛起了冷蓝色',{t:'tint',c:'#5b8cff',a:0.24}],
+      ['j','mid',150,70,22,14,'这一块被倒了个个儿',{t:'rot180'}],
+      ['k','hard',270,170,18,18,'这一小块颜色变浓了',{t:'vivid',v:1.75}],
+      ['l','hard',150,254,19,14,'这一小块暗了下来',{t:'dark',k:0.75}],
+      ['m','hard',350,166,14,14,'这一小块被放大了',{t:'zoom',s:1.3}],
+      ['n','hard',372,66,16,13,'右上角被换了一小块天空',{t:'clone',dx:52,dy:6}],
+      ['o','hard',44,152,16,16,'这一小块亮了一点',{t:'light',k:1.24}]
+    ]),
+    illoDiffs:[
       {id:'e_cloud',   tier:'easy', x:84,  y:57,  rx:42, ry:15, label:'天边的大云朵'},
       {id:'e_sun',     tier:'easy', x:212, y:162, r:44,  label:'落日的圆盘大小'},
       {id:'e_camel',   tier:'easy', x:299, y:255, rx:25, ry:22, label:'队伍末尾的骆驼'},
@@ -902,9 +1174,31 @@ const LEVELS = [
     ]
   },
   {
-    id:'santorini', city:'圣托里尼', name:'圣托里尼 · 爱琴海', reward:90, render:sceneSantorini,
-    line:'风车、蓝顶、钟楼和白墙，爱琴海边的 15 处细节都被你们找回来了。',
-    diffs:[
+    id:'santorini', city:'圣托里尼', name:'圣托里尼 · 等一场日落', reward:90, render:sceneSantorini,
+    line:'白房子、蓝顶、风车和等日落的人，爱琴海边的 15 处实景细节都被你们找回来了。',
+    photo:{
+      base:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Waiting_for_the_sunset_%284731020161%29.jpg/1280px-Waiting_for_the_sunset_%284731020161%29.jpg',
+      alt:'圣托里尼等待日落的人们（实景照片）',
+      credit:'Klearchos Kapoutsis · CC BY 2.0 · Wikimedia Commons'
+    },
+    diffs: df('s', [
+      ['a','easy',66,42,34,16,'左上角的天空被换成了旁边一块',{t:'clone',dx:-72,dy:6}],
+      ['b','easy',324,108,38,28,'这一片染上了暖橘色的光',{t:'tint',c:'#ff8a4d',a:0.30}],
+      ['c','easy',64,270,34,16,'左下角被换成了旁边的一块',{t:'clone',dx:-66,dy:-8}],
+      ['d','easy',170,190,34,30,'白房子这一块被悄悄放大了',{t:'zoom',s:1.5}],
+      ['e','easy',200,36,36,17,'顶部天空褪成了灰白色',{t:'desat',v:0}],
+      ['f','mid',330,44,26,15,'这一块被左右翻了个面',{t:'mirror'}],
+      ['g','mid',250,64,24,15,'顶部这一块被换成了旁边的一块',{t:'clone',dx:52,dy:8}],
+      ['h','mid',84,152,24,24,'左边这一块被放大了',{t:'zoom',s:1.42}],
+      ['i','mid',206,256,36,16,'这一片海泛起了冷蓝色',{t:'tint',c:'#5b8cff',a:0.24}],
+      ['j','mid',148,66,22,14,'这一块被倒了个个儿',{t:'rot180'}],
+      ['k','hard',300,190,18,16,'这一小块颜色变浓了',{t:'vivid',v:1.75}],
+      ['l','hard',140,254,18,14,'这一小块暗了下来',{t:'dark',k:0.75}],
+      ['m','hard',356,232,14,14,'这一小块被放大了',{t:'zoom',s:1.3}],
+      ['n','hard',372,66,16,13,'右上角被换了一小块天空',{t:'clone',dx:52,dy:6}],
+      ['o','hard',44,128,16,16,'这一小块亮了一点',{t:'light',k:1.24}]
+    ]),
+    illoDiffs:[
       {id:'s_sun',      tier:'easy', x:334, y:54,  r:40,  label:'太阳的大小'},
       {id:'s_gull',     tier:'easy', x:250, y:76,  rx:24, ry:14, label:'掠过天空的海鸥'},
       {id:'s_boat',     tier:'easy', x:282, y:232, rx:22, ry:20, label:'海面上的帆船'},
@@ -1006,10 +1300,18 @@ const state = {
   perfectLevels: 0,
   wrong: 0,
   hinted: new Set(),
-  shownSec: null
+  shownSec: null,
+  mode: {},              // 每站当前使用的画面模式：photo（实景照片）| illo（插画兜底）
+  loading: false,
+  activeSec: 0           // 本局实际游玩秒数（用于历史记录）
 };
+function diffsOf(lv){
+  return state.mode[lv.id] === 'illo' ? lv.illoDiffs : lv.diffs;
+}
 let prevPhase = 'playing';
 let uidCounter = 0;
+let loadToken = 0;
+let lastAutoSave = 0;
 let hintEl = null, hintId = null, hintTimeout = null;
 let toastTimeout = null;
 
@@ -1065,21 +1367,22 @@ function buildTracker(){
   ['easy', 'mid', 'hard'].forEach(tier => {
     const box = document.getElementById('dots-' + tier);
     if (!box) return;
-    box.innerHTML = lv.diffs.filter(d => d.tier === tier)
+    box.innerHTML = diffsOf(lv).filter(d => d.tier === tier)
       .map(d => `<i class="tdot" data-dot="${d.id}"></i>`).join('');
   });
 }
 function updateTracker(){
   const lv = LEVELS[state.levelIndex];
+  const diffs = diffsOf(lv);
   const found = state.found[state.levelIndex];
-  const total = lv.diffs.length, got = found.size, left = total - got;
+  const total = diffs.length, got = found.size, left = total - got;
   const ef = $('#trFound'); if (ef) ef.textContent = got;
   const et = $('#trTotal'); if (et) et.textContent = total;
   const tt = $('#trackerTitle'); if (tt) tt.textContent = `第 ${state.levelIndex + 1} 站 · 本图 ${total} 处`;
   const tr = $('#trRemain');
   if (tr) tr.textContent = left > 0 ? `已找 ${got} · 还剩 ${left}` : '全部找到，太棒了！';
   ['easy', 'mid', 'hard'].forEach(tier => {
-    const list = lv.diffs.filter(d => d.tier === tier);
+    const list = diffs.filter(d => d.tier === tier);
     const g = list.filter(d => found.has(d.id)).length;
     const el = document.getElementById('tr' + tier.charAt(0).toUpperCase() + tier.slice(1));
     if (el) el.textContent = `${g}/${list.length}`;
@@ -1099,27 +1402,65 @@ function updateTracker(){
     : `本图 ${total} 处全部找到！`;
 }
 
-/* ---------- 加载关卡 ---------- */
-function loadLevel(idx, announce){
+/* ---------- 加载关卡（异步：先取实景照片，失败则退回插画） ---------- */
+async function loadLevel(idx, announce, opts){
+  opts = opts || {};
   const lv = LEVELS[idx];
-  state.hintsThisLevel = 0;
-  state.hinted = new Set();
-  state.timeLeft = TOTAL_TIME;
+  const token = ++loadToken;
+  if (!opts.keepTime){
+    state.hintsThisLevel = 0;
+    state.hinted = new Set();
+    state.timeLeft = TOTAL_TIME;
+  }
   state.shownSec = null;
+  state.loading = true;
   clearHint();
   const uid = 'u' + (++uidCounter);
-  wrapL.innerHTML = lv.render(uid + 'L', new Set());
-  wrapR.innerHTML = lv.render(uid + 'R', new Set(lv.diffs.map(d => d.id)));
+  const prevMode = state.mode[lv.id];
+  wrapL.innerHTML = '<div class="scene-loading">📷 正在取景…</div>';
+  wrapR.innerHTML = '<div class="scene-loading">📷 正在取景…</div>';
+  $('#sceneTitleName').textContent = `第 ${idx + 1} 站 · ${lv.name}`;
+  buildTracker();
+  updateHUD();
+  const res = await resolvePhoto(lv, !!announce);
+  if (token !== loadToken) return;
+  const newMode = res.ok ? 'photo' : 'illo';
+  if (prevMode && prevMode !== newMode && state.found[idx].size){
+    state.found[idx] = new Set();
+    toast('🔄 画面模式已切换，本关进度已重置', 2200);
+  }
+  state.mode[lv.id] = newMode;
+  const diffs = diffsOf(lv);
+  const uidL = uid + 'L', uidR = uid + 'R';
+  const ids = new Set(diffs.map(d => d.id));
+  if (newMode === 'photo'){
+    wrapL.innerHTML = photoScene(uidL, new Set(), lv, res.url);
+    wrapR.innerHTML = photoScene(uidR, ids, lv, res.url);
+  } else {
+    wrapL.innerHTML = lv.render(uidL, new Set());
+    wrapR.innerHTML = lv.render(uidR, ids);
+  }
   const tag = document.createElement('span');
-  tag.className = 'scene-tag'; tag.textContent = '记忆里的风景';
+  tag.className = 'scene-tag'; tag.textContent = newMode === 'photo' ? '实景 · 原图' : '插画 · 原图';
   wrapL.appendChild(tag);
   const pill = document.createElement('span');
   pill.className = 'remain-pill'; pill.id = 'remainPill';
   wrapR.appendChild(pill);
   buildTracker();
-  $('#sceneTitleName').textContent = `第 ${idx + 1} 站 · ${lv.name}`;
+  state.loading = false;
+  const found = state.found[idx];
+  for (const d of diffs){
+    if (found.has(d.id)){ addMarker(wrapL, d); addMarker(wrapR, d); }
+  }
   updateHUD();
-  if (announce) toast(`🚉 到达第 ${idx + 1} 站：${lv.name} · 本图 ${lv.diffs.length} 处不同 · 限时 3 分钟`, 2300);
+  saveRun();
+  if (newMode === 'photo'){
+    if (announce) toast(`🚉 到达第 ${idx + 1} 站：${lv.name} · 本图 ${diffs.length} 处不同 · 限时 3 分钟`, 2300);
+  } else if (announce){
+    toast('📡 实景照片没加载出来，先用插画模式继续；网络恢复后重开会自动切回实景', 2800);
+  }
+  const nextLv = LEVELS[idx + 1];
+  if (nextLv && newMode === 'photo') setTimeout(() => resolvePhoto(nextLv), 900);
 }
 
 /* ---------- 手机竖屏：按可用高度/宽度计算画面尺寸，一屏放下两张图 ---------- */
@@ -1181,14 +1522,14 @@ function wrongClick(wrap, x, y){
   setTimeout(() => wrap.classList.remove('shake'), 360);
 }
 function onSceneClick(ev){
-  if (state.phase !== 'playing') return;
+  if (state.phase !== 'playing' || state.loading) return;
   const wrap = ev.currentTarget;
   const pos = toSceneXY(wrap, ev.clientX, ev.clientY);
   const lv = LEVELS[state.levelIndex];
   const found = state.found[state.levelIndex];
   const pad = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 7 : 4;
   let hit = null, best = Infinity, onFound = false;
-  for (const d of lv.diffs){
+  for (const d of diffsOf(lv)){
     const rx = hitRx(d) + pad, ry = hitRy(d) + pad;
     const nd = Math.hypot((pos.x - d.x) / rx, (pos.y - d.y) / ry);
     if (nd > 1) continue;
@@ -1206,7 +1547,8 @@ function registerFound(d){
   toast(`✨ 找到了（${TIERS[d.tier].name}）：${d.label}`, 1400);
   updateHUD();
   const lv = LEVELS[state.levelIndex];
-  if (state.found[state.levelIndex].size === lv.diffs.length) completeLevel();
+  if (state.found[state.levelIndex].size === diffsOf(lv).length) completeLevel();
+  else saveRun();
 }
 function completeLevel(){
   state.phase = 'levelclear';
@@ -1220,6 +1562,8 @@ function completeLevel(){
   updateTimer(true);
   Sound.coin();
   const isLast = state.levelIndex === LEVELS.length - 1;
+  if (isLast) clearRun();
+  else saveRun({ levelIndex: state.levelIndex + 1, timeLeft: TOTAL_TIME, hintsThisLevel: 0 });
   setTimeout(() => {
     if (isLast) showVictory(lv, base, bonus, speed);
     else showLevelClear(lv, base, bonus, speed);
@@ -1233,11 +1577,11 @@ function clearHint(){
   hintId = null;
 }
 function buyHint(){
-  if (state.phase !== 'playing') return;
+  if (state.phase !== 'playing' || state.loading) return;
   if (state.coins < HINT_COST){ deny(btnHint, `提示需要 🪙 ${HINT_COST}，金币还不够，先过关赚金币吧`); return; }
   const lv = LEVELS[state.levelIndex];
   const found = state.found[state.levelIndex];
-  const left = lv.diffs.filter(d => !found.has(d.id));
+  const left = diffsOf(lv).filter(d => !found.has(d.id));
   if (!left.length) return;
   let pool = left.filter(d => !state.hinted.has(d.id));
   if (!pool.length) pool = left;
@@ -1247,6 +1591,7 @@ function buyHint(){
   state.hintsThisLevel++;
   state.hinted.add(d.id);
   updateHUD();
+  saveRun();
   Sound.hint();
   clearHint();
   hintId = d.id;
@@ -1263,13 +1608,14 @@ function buyHint(){
 
 /* ---------- 加时 ---------- */
 function buyTime(){
-  if (state.phase !== 'playing') return;
+  if (state.phase !== 'playing' || state.loading) return;
   const cost = timeCost();
   if (state.coins < cost){ deny(btnTime, `加时需要 🪙 ${cost}，金币还不够`); return; }
   state.coins -= cost;
   state.timeBuys++;
   state.timeLeft += TIME_ADD;
   updateHUD();
+  saveRun();
   Sound.coin();
   toast(`⏳ 时间 +${TIME_ADD} 秒！下一份加时需要 🪙 ${timeCost()}`, 2100);
   const chip = $('#chipTimer');
@@ -1304,6 +1650,182 @@ function bestLineHTML(){
   return `<div class="best-line">🏆 最佳记录 · ${bestDesc(b)}</div>`;
 }
 
+/* ---------- 进度自动保存（断点续玩） + 历史记录（localStorage，失败时静默忽略） ---------- */
+const RUN_KEY = 'together-spot-run-v4';
+const HIST_KEY = 'together-spot-history-v4';
+const HIST_MAX = 30;
+function serializeRun(){
+  return {
+    v: 4,
+    ts: Date.now(),
+    levelIndex: state.levelIndex,
+    timeLeft: Math.round(state.timeLeft * 10) / 10,
+    coins: state.coins,
+    found: state.found.map(s => Array.from(s)),
+    hintsThisLevel: state.hintsThisLevel,
+    hintCount: state.hintCount,
+    timeBuys: state.timeBuys,
+    perfectLevels: state.perfectLevels,
+    wrong: state.wrong,
+    activeSec: Math.round(state.activeSec),
+    modes: state.mode
+  };
+}
+function saveRun(override){
+  if (state.phase === 'start' || state.phase === 'gameover' || state.phase === 'victory') return;
+  try {
+    const r = serializeRun();
+    if (override) Object.assign(r, override);
+    localStorage.setItem(RUN_KEY, JSON.stringify(r));
+  } catch (e){}
+}
+function loadRun(){
+  try {
+    const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
+    if (!r || r.v !== 4 || typeof r.levelIndex !== 'number') return null;
+    if (r.levelIndex < 0 || r.levelIndex >= LEVELS.length) return null;
+    if (!Array.isArray(r.found)) return null;
+    return r;
+  } catch (e){ return null; }
+}
+function clearRun(){ try { localStorage.removeItem(RUN_KEY); } catch (e){} }
+function runProgress(r){
+  if (!r || !Array.isArray(r.found)) return 0;
+  return r.found.reduce((n, a) => n + (Array.isArray(a) ? a.length : 0), 0);
+}
+function runWorthResume(r){
+  return !!(r && (runProgress(r) > 0 || r.levelIndex > 0 || (typeof r.timeLeft === 'number' && r.timeLeft < TOTAL_TIME - 1)));
+}
+function loadHistory(){
+  try {
+    const a = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(x => x && typeof x.ts === 'number') : [];
+  } catch (e){ return []; }
+}
+function pushHistory(rec){
+  try {
+    const list = loadHistory();
+    list.unshift(rec);
+    if (list.length > HIST_MAX) list.length = HIST_MAX;
+    localStorage.setItem(HIST_KEY, JSON.stringify(list));
+  } catch (e){}
+}
+function clearHistory(){ try { localStorage.removeItem(HIST_KEY); } catch (e){} }
+function recordFromState(type, extra){
+  const lv = LEVELS[state.levelIndex];
+  const rec = {
+    ts: Date.now(),
+    type,
+    completed: false,
+    levelsCleared: state.levelIndex,
+    stationIndex: state.levelIndex + 1,
+    station: lv.city,
+    found: totalFound(),
+    total: TOTAL_DIFFS,
+    coins: state.coins,
+    activeSec: Math.round(state.activeSec),
+    hints: state.hintCount,
+    timeBuys: state.timeBuys,
+    grade: null
+  };
+  if (extra) Object.assign(rec, extra);
+  return rec;
+}
+function abandonRun(){
+  if (totalFound() > 0 || state.levelIndex > 0) pushHistory(recordFromState('quit'));
+  clearRun();
+}
+function abandonSavedRun(){
+  const r = loadRun();
+  if (!runWorthResume(r)) return;
+  const lv = LEVELS[r.levelIndex] || LEVELS[0];
+  pushHistory({
+    ts: Date.now(), type: 'quit', completed: false,
+    levelsCleared: r.levelIndex, stationIndex: r.levelIndex + 1, station: lv.city,
+    found: runProgress(r), total: TOTAL_DIFFS, coins: r.coins || 0,
+    activeSec: r.activeSec || 0, hints: r.hintCount || 0, timeBuys: r.timeBuys || 0, grade: null
+  });
+}
+function restoreRun(r){
+  state.levelIndex = r.levelIndex;
+  state.timeLeft = typeof r.timeLeft === 'number' ? Math.max(1, r.timeLeft) : TOTAL_TIME;
+  state.coins = r.coins || 0;
+  state.found = LEVELS.map((lv, i) => new Set(Array.isArray(r.found[i]) ? r.found[i] : []));
+  state.hintsThisLevel = r.hintsThisLevel || 0;
+  state.hintCount = r.hintCount || 0;
+  state.timeBuys = r.timeBuys || 0;
+  state.perfectLevels = r.perfectLevels || 0;
+  state.wrong = r.wrong || 0;
+  state.activeSec = r.activeSec || 0;
+  state.hinted = new Set();
+  state.mode = (r.modes && typeof r.modes === 'object') ? r.modes : {};
+  state.shownSec = null;
+  state.loading = false;
+}
+
+/* ---------- 历史记录界面 ---------- */
+function pad2(n){ return String(n).padStart(2, '0'); }
+function dateStr(ts){
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function histRowHTML(r){
+  const icon = r.type === 'victory' ? '🏆' : r.type === 'timeup' ? '⏳' : '↩';
+  const cls = r.type === 'victory' ? 'win' : r.type === 'timeup' ? 'over' : 'quit';
+  const stIdx = r.stationIndex || ((r.levelsCleared || 0) + 1);
+  let title;
+  if (r.type === 'victory') title = `环球通关 · 默契评级「${r.grade || '最佳旅伴'}」`;
+  else if (r.type === 'timeup') title = `时间到 · 止步第 ${stIdx} 站（${r.station || ''}）`;
+  else title = `中途收起行囊 · 第 ${stIdx} 站（${r.station || ''}）`;
+  const parts = [`找到 ${r.found || 0}/${r.total || TOTAL_DIFFS}`, `金币 🪙 ${r.coins || 0}`, `用时 ${fmt(r.activeSec || 0)}`];
+  if (r.hints) parts.push(`提示 ${r.hints} 次`);
+  return `<div class="hist-row ${cls}">
+    <span class="hist-ic">${icon}</span>
+    <div class="hist-main">
+      <b>${title}</b>
+      <span>${dateStr(r.ts)} · ${parts.join(' · ')}</span>
+    </div>
+  </div>`;
+}
+function historyHTML(){
+  const hist = loadHistory();
+  const wins = hist.filter(r => r.type === 'victory').length;
+  const bestFound = hist.reduce((m, r) => Math.max(m, r.found || 0), 0);
+  const best = loadBest();
+  const bestShort = best ? (best.completed ? '5 站全通关' : `找到 ${best.found}/${TOTAL_DIFFS}`) : '—';
+  const list = hist.length
+    ? hist.map(histRowHTML).join('')
+    : '<div class="hist-empty">还没有记录～出发一次，这里就会留下你们的足迹。<br>（记录保存在这台设备的浏览器里）</div>';
+  return `
+    <div class="kicker">📜 手账 · 旅行记录</div>
+    <h1>你们一起<em>走过的地方</em></h1>
+    <div class="stat-grid">
+      <div class="stat"><span>出发次数</span><b>${hist.length} 次</b></div>
+      <div class="stat"><span>全部通关</span><b>${wins} 次</b></div>
+      <div class="stat"><span>最佳记录</span><b>${bestShort}</b></div>
+      <div class="stat"><span>单次最多找到</span><b>${bestFound} / ${TOTAL_DIFFS}</b></div>
+    </div>
+    <div class="hist-list">${list}</div>
+    <div class="credit-box">
+      <b>实景照片来源 · Wikimedia Commons</b>
+      ${LEVELS.map(lv => `<span>· ${lv.name}：${lv.photo.credit}</span>`).join('')}
+      <i>照片按 CC0 / CC BY / CC BY-SA 等开放协议使用，游戏内对画面做了局部改动。</i>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" data-action="close-hist">关闭</button>
+      ${hist.length ? '<button type="button" class="btn-ghost" data-action="clear-hist">清空记录</button>' : ''}
+    </div>
+  `;
+}
+const histModal = $('#histModal');
+function openHistory(){
+  histModal.innerHTML = `<div class="modal-card">${historyHTML()}</div>`;
+  histModal.classList.remove('hidden');
+  const card = histModal.querySelector('.modal-card');
+  if (card) card.scrollTop = 0;
+}
+function closeHistory(){ histModal.classList.add('hidden'); }
+
 /* ---------- 弹窗 ---------- */
 function openModal(html){
   modal.innerHTML = `<div class="modal-card">${html}</div>`;
@@ -1315,11 +1837,27 @@ function closeModal(){ modal.classList.add('hidden'); }
 
 function startHTML(){
   const best = loadBest();
+  const run = loadRun();
+  const canResume = runWorthResume(run);
+  const hist = loadHistory();
   const rewards = LEVELS.map(lv => lv.reward).join(' / ');
+  const recentHTML = hist.length ? `
+    <div class="hist-preview">
+      <div class="hist-preview-head"><b>📜 最近记录</b><button type="button" class="link-btn" data-action="history">查看全部 ${hist.length} 条 →</button></div>
+      ${hist.slice(0, 3).map(histRowHTML).join('')}
+    </div>` : '';
+  const resumeHTML = canResume ? `
+    <div class="resume-box">
+      <b>💾 上次的旅程还没走完</b>
+      <span>第 ${run.levelIndex + 1} 站 · ${LEVELS[run.levelIndex].name} · 已找 ${runProgress(run)} 处 · 剩余 ${fmt(run.timeLeft)} · 金币 🪙 ${run.coins || 0}</span>
+    </div>
+    <button type="button" class="btn-primary" data-action="resume">继续上次进度 →</button>
+    <button type="button" class="btn-ghost btn-block" data-action="start">重新开始一局</button>
+  ` : '<button type="button" class="btn-primary" data-action="start">开始环球找茬</button>';
   return `
-    <div class="kicker">♥ 在一起 · 找不同</div>
+    <div class="kicker">♥ 在一起 · 找不同 · 实景版</div>
     <h1>把世界，<em>一起看一遍</em></h1>
-    <p class="lead">你在屏幕这头，TA 在屏幕那头。5 幅世界风景，每幅悄悄改动了 ${LEVELS[0].diffs.length} 处细节——简单、中等、困难各 5 处，每幅图限时 3 分钟。一人盯左边，一人盯右边，点出不一样的地方。</p>
+    <p class="lead">5 幅真实世界的旅行照片——埃菲尔铁塔下的餐桌、东京涩谷的人潮、威尼斯黄昏的贡多拉、吉萨金字塔前的骆驼队、圣托里尼的日落——每幅都被悄悄改动了 ${LEVELS[0].diffs.length} 处细节：简单、中等、困难各 5 处。一人盯左边，一人盯右边，点出不一样的地方。进度和记录会自动保存在这台设备上。</p>
     <div class="rule-grid">
       <div class="rule"><div class="big">3:00</div><div class="small">每幅图倒计时</div></div>
       <div class="rule"><div class="big">${LEVELS[0].diffs.length} × ${LEVELS.length}</div><div class="small">每幅 ${LEVELS[0].diffs.length} 处 · 共 ${TOTAL_DIFFS} 处</div></div>
@@ -1330,7 +1868,8 @@ function startHTML(){
       <div class="row"><span class="k">提示</span><span>每处不同 <b>${HINT_COST} 金币</b>，TA 会替你圈出方向</span></div>
       <div class="row"><span class="k">加时</span><span><b>+${TIME_ADD} 秒</b> 首次 ${TIME_BASE} 金币，之后每买一次贵 ${TIME_STEP} 金币</span></div>
     </div>
-    <button type="button" class="btn-primary" data-action="start">开始环球找茬</button>
+    ${resumeHTML}
+    ${recentHTML}
     <div class="best-line">${best ? `🏆 最佳记录 · ${bestDesc(best)}` : '📱 小提示：手机横屏或电脑上并排对比更清楚'}</div>
   `;
 }
@@ -1338,11 +1877,12 @@ function startHTML(){
 function showLevelClear(lv, base, bonus, speed){
   const next = LEVELS[state.levelIndex + 1];
   const gain = base + bonus + speed;
+  const dtot = diffsOf(lv).length;
   openModal(`
     <div class="kicker">♥ 第 ${state.levelIndex + 1} 站 · 通关</div>
     <div class="clear-head">
       <div class="medal">🏅</div>
-      <h1>${lv.city}，${lv.diffs.length} 处全找到了！</h1>
+      <h1>${lv.city}，${dtot} 处全找到了！</h1>
     </div>
     <p class="lead">${lv.line}</p>
     <div class="reward-box">
@@ -1353,7 +1893,7 @@ function showLevelClear(lv, base, bonus, speed){
     </div>
     <div class="stat-grid">
       <div class="stat"><span>下一站</span><b>${next.city} · ${next.diffs.length} 处</b></div>
-      <div class="stat"><span>本关成绩</span><b>${lv.diffs.length} / ${lv.diffs.length} 处</b></div>
+      <div class="stat"><span>本关成绩</span><b>${dtot} / ${dtot} 处</b></div>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-primary" data-action="next">继续前往下一站 →</button>
@@ -1376,10 +1916,12 @@ function showVictory(lv, base, bonus, speed){
   Sound.win();
   confettiHearts(28);
   const g = gradeOf();
+  pushHistory(recordFromState('victory', { ts: Date.now(), completed: true, levelsCleared: LEVELS.length, stationIndex: LEVELS.length, found: TOTAL_DIFFS, grade: g.text }));
+  clearRun();
   openModal(`
     <div class="kicker">♥ 环球旅程 · 全部完成</div>
     <h1>你们把世界，<em>一起找回来了</em></h1>
-    <p class="lead">五幅世界风景、每幅 15 处细节，一共 ${TOTAL_DIFFS} 处不同全部找齐！距离再远，看到的也可以是同一片风景。</p>
+    <p class="lead">五幅真实世界的旅行照片、每幅 15 处细节，一共 ${TOTAL_DIFFS} 处不同全部找齐！距离再远，看到的也可以是同一片风景。</p>
     <div class="grade"><span>${g.icon}</span>${g.text}</div>
     <div class="reward-box">
       <div class="reward-row"><span>最后一站 · ${lv.city} 通关奖励</span><b>+${base} 🪙</b></div>
@@ -1396,6 +1938,7 @@ function showVictory(lv, base, bonus, speed){
     <div class="modal-actions">
       <button type="button" class="btn-primary" data-action="retry">再玩一次</button>
       <button type="button" class="btn-ghost" data-action="share">复制成绩给 TA</button>
+      <button type="button" class="btn-ghost" data-action="history">📜 历史记录</button>
     </div>
     ${isNew ? '<div class="best-line">🏆 刷新最佳记录！</div>' : bestLineHTML()}
   `);
@@ -1411,6 +1954,8 @@ function timeUp(){
   const levelsCleared = state.levelIndex;
   const rec = { completed:false, found, levelsCleared, timeLeft:0, date:Date.now() };
   const isNew = updateBest(rec);
+  pushHistory(recordFromState('timeup', { found, levelsCleared }));
+  clearRun();
   openModal(`
     <div class="kicker">⏳ 这一幅的时间到</div>
     <h1>三分钟到了，<em>风景还没看完</em></h1>
@@ -1424,6 +1969,7 @@ function timeUp(){
     <div class="modal-actions">
       <button type="button" class="btn-primary" data-action="retry">再试一次</button>
       <button type="button" class="btn-ghost" data-action="share">把进度发给 TA</button>
+      <button type="button" class="btn-ghost" data-action="history">📜 历史记录</button>
     </div>
     ${isNew ? '<div class="best-line">🏆 刷新最佳记录！</div>' : bestLineHTML()}
   `);
@@ -1462,11 +2008,15 @@ function resetRun(){
   state.hintsThisLevel = 0;
   state.perfectLevels = 0;
   state.wrong = 0;
+  state.activeSec = 0;
   state.hinted = new Set();
   state.found = LEVELS.map(() => new Set());
   state.levelIndex = 0;
   state.shownSec = null;
+  state.mode = {};
+  state.loading = false;
   clearHint();
+  clearRun();
   toastEl.classList.remove('show');
 }
 function startGame(){
@@ -1474,6 +2024,15 @@ function startGame(){
   state.phase = 'playing';
   loadLevel(0, true);
   closeModal();
+}
+function resumeGame(){
+  const r = loadRun();
+  if (!r){ startGame(); return; }
+  restoreRun(r);
+  state.phase = 'playing';
+  closeModal();
+  loadLevel(state.levelIndex, false, { keepTime: true });
+  toast(`💾 已继续上次旅程 · 第 ${state.levelIndex + 1} 站 · 已找 ${totalFound()} 处`, 2200);
 }
 function nextLevel(){
   if (state.phase !== 'levelclear') return;
@@ -1506,8 +2065,8 @@ function shareResult(){
   const victory = state.phase === 'victory';
   const found = victory ? TOTAL_DIFFS : totalFound();
   const txt = victory
-    ? `我们把《在一起 · 找不同》的 5 幅世界风景全找齐了：每幅 15 处、共 ${TOTAL_DIFFS} 处不同，巴黎、富士山、威尼斯、金字塔、圣托里尼全部通关，默契评级「${gradeOf().text}」💛 你也和 TA 来试试？`
-    : `我在《在一起 · 找不同》里找到了 ${found}/${TOTAL_DIFFS} 处不同，走过 ${state.levelIndex} 站，每幅图 15 处小细节太难了，你来帮我一起找？`;
+    ? `我们把《在一起 · 找不同》的 5 幅实景旅行照片全找齐了：每幅 15 处、共 ${TOTAL_DIFFS} 处不同，巴黎、东京、威尼斯、吉萨、圣托里尼全部通关，默契评级「${gradeOf().text}」💛 你也和 TA 来试试？`
+    : `我在《在一起 · 找不同》里找到了 ${found}/${TOTAL_DIFFS} 处不同，走过 ${state.levelIndex} 站，每幅真实照片里 15 处小细节太难了，你来帮我一起找？`;
   copyText(txt).then(ok => {
     toast(ok ? '📋 已复制，去发给 TA 吧 ♥' : '复制没成功，截个图发给 TA 吧 ♥', 2200);
   });
@@ -1534,10 +2093,12 @@ let lastTs = performance.now();
 function tick(now){
   const dt = Math.min(0.5, Math.max(0, (now - lastTs) / 1000));
   lastTs = now;
-  if (state.phase === 'playing' && state.timeLeft > 0){
+  if (state.phase === 'playing' && !state.loading && state.timeLeft > 0){
     state.timeLeft = Math.max(0, state.timeLeft - dt);
+    state.activeSec += dt;
     updateTimer(false);
-    if (state.timeLeft <= 0) timeUp();
+    if (state.timeLeft <= 0){ timeUp(); return; }
+    if (now - lastAutoSave > 5000){ lastAutoSave = now; saveRun(); }
   }
 }
 setInterval(() => tick(performance.now()), 100);
@@ -1548,6 +2109,7 @@ wrapR.addEventListener('click', onSceneClick);
 btnHint.addEventListener('click', buyHint);
 btnTime.addEventListener('click', buyTime);
 btnRestart.addEventListener('click', askRestart);
+$('#btnHistory').addEventListener('click', () => { Sound.click(); openHistory(); });
 btnSound.addEventListener('click', () => {
   Sound.on = !Sound.on;
   btnSound.textContent = Sound.on ? '🔊' : '🔇';
@@ -1562,14 +2124,39 @@ modal.addEventListener('click', (ev) => {
   }
   const act = btn.dataset.action;
   Sound.click();
-  if (act === 'start' || act === 'retry' || act === 'restart-yes') startGame();
+  if (act === 'start'){ abandonSavedRun(); startGame(); }
+  else if (act === 'retry') startGame();
+  else if (act === 'restart-yes'){ abandonRun(); startGame(); }
+  else if (act === 'resume') resumeGame();
   else if (act === 'next') nextLevel();
   else if (act === 'share') shareResult();
+  else if (act === 'history') openHistory();
   else if (act === 'restart-no') cancelRestart();
 });
-document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape' && state.phase === 'confirm') cancelRestart();
+histModal.addEventListener('click', (ev) => {
+  const btn = ev.target.closest('[data-action]');
+  if (!btn){
+    if (ev.target === histModal) closeHistory();
+    return;
+  }
+  const act = btn.dataset.action;
+  Sound.click();
+  if (act === 'close-hist') closeHistory();
+  else if (act === 'clear-hist'){
+    if (window.confirm('确定清空全部历史记录吗？此操作无法撤销。')){
+      clearHistory();
+      histModal.innerHTML = `<div class="modal-card">${historyHTML()}</div>`;
+      toast('🧹 历史记录已清空', 1600);
+    }
+  }
 });
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape') return;
+  if (!histModal.classList.contains('hidden')){ closeHistory(); return; }
+  if (state.phase === 'confirm') cancelRestart();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && state.phase === 'playing') saveRun(); });
+window.addEventListener('pagehide', () => { if (state.phase === 'playing') saveRun(); });
 
 window.addEventListener('resize', fitMobile);
 window.addEventListener('orientationchange', () => setTimeout(fitMobile, 120));
